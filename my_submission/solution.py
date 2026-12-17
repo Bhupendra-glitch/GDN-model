@@ -12,31 +12,36 @@ As given, every function just calls the baseline, so `python evaluate.py submiss
 import torch
 
 from gdnbench import reference          # the baseline (= the reference); handy while you build your own kernels
+from kernels.gated_rmsnorm import gated_rmsnorm as _gated_rmsnorm_triton
+from kernels.conv1d_decode import conv1d_decode as _conv1d_decode_triton
+from kernels.conv1d_prefill import conv1d_prefill as _conv1d_prefill_triton
+from kernels.gdn_decode import gdn_decode as _gdn_decode_triton
+from kernels.gdn_prefill import gdn_prefill as _gdn_prefill_triton
 
 
 def conv1d_prefill(x, weight):
     """x [B,T,C] bf16, weight [C,K] bf16 -> (y [B,T,C] bf16, conv_state [B,C,K] bf16)."""
-    return reference.conv1d_prefill(x, weight)
+    return _conv1d_prefill_triton(x, weight)
 
 
 def conv1d_decode(x, conv_state, weight):
     """x [B,C] bf16, conv_state [B,C,K] bf16 (update in place), weight [C,K] bf16 -> y [B,C] bf16."""
-    return reference.conv1d_decode(x, conv_state, weight)
+    return _conv1d_decode_triton(x, conv_state, weight)
 
 
 def gdn_prefill(qkv, a, b, A_log, dt_bias):
     """qkv [B,T,C] bf16, a/b [B,T,H] bf16, A_log/dt_bias [H] fp32 -> (o [B,T,H,D] bf16, state [B,H,D,D] fp32)."""
-    return reference.gdn_prefill(qkv, a, b, A_log, dt_bias)
+    return _gdn_prefill_triton(qkv, a, b, A_log, dt_bias)
 
 
 def gdn_decode(qkv, a, b, A_log, dt_bias, state):
     """qkv [B,C] bf16, a/b [B,H] bf16, A_log/dt_bias [H] fp32, state [B,H,D,D] fp32 (update in place) -> o [B,H,D] bf16."""
-    return reference.gdn_decode(qkv, a, b, A_log, dt_bias, state)
+    return _gdn_decode_triton(qkv, a, b, A_log, dt_bias, state)
 
 
 def gated_rmsnorm(x, z, weight, eps):
     """x/z [N,D] bf16, weight [D] fp32, eps float -> y [N,D] bf16."""
-    return reference.gated_rmsnorm(x, z, weight, eps)
+    return _gated_rmsnorm_triton(x, z, weight, eps)
 
 
 # ---------------------------------------------------------------------------------------------------------------

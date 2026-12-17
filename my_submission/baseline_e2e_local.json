@@ -1,0 +1,58 @@
+{
+  "submission": "baseline",
+  "kernels_provided": [
+    "conv1d_prefill",
+    "conv1d_decode",
+    "gdn_prefill",
+    "gdn_decode",
+    "gated_rmsnorm"
+  ],
+  "own_backbone": false,
+  "gpu": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+  "e2e": {
+    "correctness": {
+      "top1": 0.9999999403953552,
+      "top1_strict": 0.9999999403953552,
+      "positions": 1712,
+      "mismatches": 0,
+      "kl_mean": 0.0,
+      "kl_max": 0.0,
+      "finite": true,
+      "passed": true
+    },
+    "timing": [
+      {
+        "scenario": "prefill_b1_t4096",
+        "baseline_ms": 1913.263,
+        "submission_ms": 1917.585,
+        "speedup": 0.9977,
+        "unit": "ms per prefill"
+      },
+      {
+        "scenario": "prefill_b8_t512",
+        "baseline_ms": 1524.173,
+        "submission_ms": 1523.994,
+        "speedup": 0.9996,
+        "unit": "ms per prefill"
+      },
+      {
+        "scenario": "decode_b1_ctx512",
+        "baseline_ms": 39.989,
+        "submission_ms": 39.824,
+        "speedup": 1.0036,
+        "unit": "ms per decode step"
+      },
+      {
+        "scenario": "decode_b32_ctx256",
+        "baseline_ms": 102.779,
+        "submission_ms": 179.302,
+        "speedup": 0.58,
+        "unit": "ms per decode step"
+      }
+    ],
+    "speedup": 0.8728783392438603,
+    "test_set": "data/dev_test_set.json",
+    "shared_weights": false
+  },
+  "wall_seconds": 140.1
+}
