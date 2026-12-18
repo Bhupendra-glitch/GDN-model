@@ -92,8 +92,8 @@ class CustomGDNPrefillTests(unittest.TestCase):
         hidden, heads, head_dim, intermediate, vocab = 4, 2, 2, 8, 13
         dims = SimpleNamespace(
             hidden=hidden,
-            n_layers=1,
-            layer_types=("linear_attention",),
+            n_layers=2,
+            layer_types=("linear_attention", "full_attention"),
             vocab=vocab,
             intermediate=intermediate,
             eps=1e-5,
@@ -107,7 +107,7 @@ class CustomGDNPrefillTests(unittest.TestCase):
             lin_dv=head_dim,
             conv_k=4,
             conv_dim=3 * heads * head_dim,
-            attn_layers=[],
+            attn_layers=[1],
         )
         weights = {
             "embed_tokens.weight": torch.randn(vocab, hidden, dtype=torch.bfloat16),
@@ -126,6 +126,17 @@ class CustomGDNPrefillTests(unittest.TestCase):
             "layers.0.linear_attn.A_log": self.layer["A_log"],
             "layers.0.linear_attn.dt_bias": self.layer["dt_bias"],
             "layers.0.linear_attn.norm.weight": self.layer["norm_w"],
+            "layers.1.input_layernorm.weight": torch.randn(hidden, dtype=torch.bfloat16),
+            "layers.1.post_attention_layernorm.weight": torch.randn(hidden, dtype=torch.bfloat16),
+            "layers.1.mlp.gate_proj.weight": torch.randn(intermediate, hidden, dtype=torch.bfloat16),
+            "layers.1.mlp.up_proj.weight": torch.randn(intermediate, hidden, dtype=torch.bfloat16),
+            "layers.1.mlp.down_proj.weight": torch.randn(hidden, intermediate, dtype=torch.bfloat16),
+            "layers.1.self_attn.q_proj.weight": torch.randn(2 * hidden, hidden, dtype=torch.bfloat16),
+            "layers.1.self_attn.k_proj.weight": torch.randn(hidden, hidden, dtype=torch.bfloat16),
+            "layers.1.self_attn.v_proj.weight": torch.randn(hidden, hidden, dtype=torch.bfloat16),
+            "layers.1.self_attn.o_proj.weight": torch.randn(hidden, hidden, dtype=torch.bfloat16),
+            "layers.1.self_attn.q_norm.weight": torch.randn(hidden, dtype=torch.bfloat16),
+            "layers.1.self_attn.k_norm.weight": torch.randn(hidden, dtype=torch.bfloat16),
         }
         reference_model = Qwen35(weights, dims)
         custom_model = CustomGDNModel(weights, dims)
