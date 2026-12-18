@@ -4,7 +4,7 @@
 
 This is a static implementation plan; no code, tests, benchmarks, or GPU jobs were run for it. Memory figures below are arithmetic estimates from the current kernel allocations and challenge dimensions, not measured peak GPU memory.
 
-The scope is to replace the inherited **GDN prefill branch** while preserving the surrounding model behavior. It is not a plan to rewrite full attention, decode, the MLP, or the complete model. The first implementation should reuse the existing submission kernels without changing their interfaces or source.
+The scope is to replace the inherited **GDN prefill branch** and explicitly own the one-token GDN decode branch while preserving the surrounding model behavior. It is not a plan to rewrite full attention, the MLP, or the complete model. The implementation reuses the existing submission kernels without changing their interfaces or source.
 
 An important baseline fact: the current submission already supplies custom `conv1d_prefill`, `gdn_prefill`, and `gated_rmsnorm` through `Slots`. `Qwen35._gdn` in [gdnbench/model.py](../gdnbench/model.py) calls those slots during prefill. The inherited work around them is chiefly the four separate PyTorch projections and model-level orchestration; this plan targets that seam rather than describing the current GDN math as a reference-kernel call.
 
@@ -72,7 +72,7 @@ Prefill starts with zero `S`. The chunkwise implementation computes local cumula
 
 ## Proposed custom architecture
 
-The submission-owned GDN model subclass is implemented in [custom_gdn_prefill.py](./custom_gdn_prefill.py). It subclasses `Qwen35` and overrides only `_gdn` for prefill. The inherited `Qwen35.forward` continues to provide embeddings, cache handling, attention, residuals, MLPs, final normalization, and logits. For decode, the override delegates to the existing implementation so the task does not change decode behavior.
+The submission-owned GDN model subclass is implemented in [custom_gdn_prefill.py](./custom_gdn_prefill.py) as `CustomGDNModel`. It subclasses `Qwen35` and owns the `_gdn` prefill and one-token decode dispatch. The inherited `Qwen35.forward` continues to provide embeddings, cache handling, attention, residuals, MLPs, final normalization, and logits. Decode calls the existing convolution and GDN decode slots with the layer's cached state; the GDN state is updated in place.
 
 `solution.py` now exposes a `Backbone` wrapper that constructs the custom model and existing submission `Slots`. `SlotBackboneFallback` retains the previous slot-backed model orchestration as a fallback.
 
@@ -81,19 +81,22 @@ The submission-owned GDN model subclass is implemented in [custom_gdn_prefill.py
 ```text
 class CustomGDNModel(Qwen35):
     _gdn(i, layer, x, cache, slots, decode):
-        if decode:
-            return Qwen35._gdn(i, layer, x, cache, slots, decode=True)
-
         B, T, _ = x.shape
         qkv = linear(x, layer.qkv)
         z   = linear(x, layer.z)
         b   = linear(x, layer.b)
         a   = linear(x, layer.a)
 
-        qkv, cache.conv[i] = slots.conv1d_prefill(qkv, layer.conv_w)
-        o, cache.ssm[i] = slots.gdn_prefill(
-            qkv.contiguous(), a, b, layer.A_log, layer.dt_bias
-        )
+        if decode:
+            q1 = slots.conv1d_decode(qkv[:, 0].contiguous(), cache.conv[i], layer.conv_w)
+            o = slots.gdn_decode(q1.contiguous(), a[:, 0].contiguous(),
+                                 b[:, 0].contiguous(), layer.A_log,
+                                 layer.dt_bias, cache.ssm[i])
+        else:
+            qkv, cache.conv[i] = slots.conv1d_prefill(qkv, layer.conv_w)
+            o, cache.ssm[i] = slots.gdn_prefill(
+                qkv.contiguous(), a, b, layer.A_log, layer.dt_bias
+            )
         y = slots.gated_rmsnorm(
             reshape(o, [B*T*H, Dv]), reshape(z, [B*T*H, Dv]),
             layer.norm_w, dims.eps
@@ -106,8 +109,8 @@ The pseudocode deliberately preserves projection order, the current slot calls, 
 ## Kernel integration strategy
 
 1. Keep the existing `conv1d_prefill`, `gdn_prefill`, and `gated_rmsnorm` function signatures unchanged and invoke them through `Slots`.
-2. First implement the custom `_gdn` override with separate projections, matching the current `Qwen35._gdn` behavior exactly. This establishes that the new class is wired correctly without mixing correctness risk with optimization.
-3. Compare convolution tail and GDN state as well as output. Preserve the FP32 `[B,H,Dk,Dv]` state returned from `gdn_prefill` in `cache.ssm[i]`.
+2. Keep the four projections separate initially. Route prefill through `conv1d_prefill`/`gdn_prefill` and decode through `conv1d_decode`/`gdn_decode`, preserving the existing slot signatures and operation ordering.
+3. Preserve the prefill-returned FP32 `[B,H,Dk,Dv]` state in `cache.ssm[i]`. During decode, pass that same state tensor to `gdn_decode` for its in-place update and pass the convolution state to `conv1d_decode` for its in-place shift.
 4. Only after parity passes, evaluate projection fusion as an isolated change. Prepack weights once during construction, not on each prefill. A single concatenated `F.linear` produces strided output views when split by projection, so contiguous copies may be needed for current kernels; include those copies in timing and memory measurements. A fused projection is an experiment, not an assumed win.
 5. Do not change the Triton kernel implementations in this task. If profiling later shows the GDN scratch buffers dominate, make that a separately scoped kernel work item with its own correctness and memory validation.
 
@@ -130,6 +133,7 @@ Prioritized opportunities to investigate after a correct custom branch exists:
 - **Repeated activation materialization:** verify whether `.contiguous()` after convolution and the `reshape` calls are no-ops for the actual outputs. Do not remove them unless the slot layout contract remains satisfied.
 - **Scratch lifetime and peak memory:** profile the actual GDN call's allocated and reserved memory; the current local references keep its intermediate buffers live through the function. Buffer reuse or in-place `A`/`T_inv` would require kernel-level correctness analysis and is not part of the first implementation.
 - **Chunk recurrence parallelism:** the current forward-state kernel loops sequentially over chunks and uses `BLOCK_V=32`; the output kernel parallelizes over chunks. Profile long prompts and small batches before considering launch-parameter changes or fusing the output pass into recurrence, since fusion may trade memory traffic for lower chunk-level parallelism.
+- **Repeated decode execution:** the current decode kernels already fuse the convolution shift/output and the GDN decay, delta update, state store, and readout. The inherited `SlotBackbone.decode` still executes the model-level one-token forward, including projections, attention, MLP, and RoPE. The explicit GDN dispatch preserves in-place cache access but does not reduce those model-level launches; assess any further gains with GPU profiling before considering precomputed RoPE or graph capture.
 - **Numerical fusion boundary:** do not fuse the preceding zero-centered RMSNorm or change BF16 cast locations in the first version. The norm computes FP32 then casts to model dtype before projections; moving that boundary changes the inputs to every projection.
 - **Data movement:** keep all weights and activations on the current CUDA device and stream. Do not add CPU staging, `.item()`, explicit synchronization, or host copies.
 
@@ -168,8 +172,8 @@ Prioritized opportunities to investigate after a correct custom branch exists:
 | Milestone | Work and completion evidence |
 |---|---|
 | 0. Freeze contracts | Record current reference-slot behavior, shapes, tolerances, layout assumptions, and current local baseline status. No source changes. |
-| 1. Add isolated custom model | Create `my_submission/custom_gdn_prefill.py` with a `Qwen35` subclass and prefill-only `_gdn` override. Initially retain four independent projections and existing slot functions. |
-| 2. Add Backbone wiring | In a later implementation task, update `solution.py` so the evaluator constructs the custom model wrapper while retaining the existing fallback. Ensure inherited `prefill` creates a fresh cache and `decode` still delegates to unchanged behavior. |
+| 1. Add isolated custom model | Implemented in `my_submission/custom_gdn_prefill.py`: a `Qwen35` subclass owns both `_gdn` branches and retains four independent projections and existing slot functions. |
+| 2. Add Backbone wiring | Implemented in `solution.py`: the evaluator-facing wrapper constructs the custom model while retaining `SlotBackboneFallback`; inherited cache lifecycle and full-model forward remain intact. |
 | 3. Prove branch parity | Run slot tests and compare custom vs baseline logits, per-layer outputs, convolution tails, and FP32 SSM state across short, boundary, batch, and long-sequence cases. Do not proceed on a mismatch. |
 | 4. Measure path costs | Profile each projection and slot call, whole prefill latency, and actual memory peak on the evaluator's supported GPU. Establish an apples-to-apples baseline before changing execution. |
 | 5. Trial one projection optimization | Evaluate one fusion/prepacking strategy, including strided-view materialization, initialization memory, output cast behavior, and custom-vs-reference accuracy. Keep it only if measured latency improves without correctness or memory regression. |

@@ -50,7 +50,7 @@ def gated_rmsnorm(x, z, weight, eps):
 # This version is exactly that, written out, so you can see the interface; replace it with your optimized model.
 from gdnbench.backbone import SlotBackbone                                     # noqa: E402
 from gdnbench.slots import Slots                                               # noqa: E402
-from custom_gdn_prefill import CustomGDNPrefillModel                           # noqa: E402
+from custom_gdn_prefill import CustomGDNModel                                  # noqa: E402
 
 
 def _submission_slots():
@@ -65,9 +65,9 @@ class SlotBackboneFallback(SlotBackbone):
 
 
 class Backbone(SlotBackbone):
-    """Reference model flow with a submission-owned GDN prefill override."""
+    """Reference model flow with submission-owned GDN prefill and decode paths."""
 
     def __init__(self, weights, dims):
-        self.model = CustomGDNPrefillModel(weights, dims)
+        self.model = CustomGDNModel(weights, dims)
         self.slots = _submission_slots()
         self.cache = None
