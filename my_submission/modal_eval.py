@@ -36,6 +36,8 @@ image = (
             "lv/**",
             "model",
             "model/**",
+            "gdn-env",
+            "gdn-env/**",
             "*.pdf",
             "docs",
             "docs/**",
@@ -48,8 +50,10 @@ def _ensure_model_downloaded() -> str:
     """Download Qwen/Qwen3.5-0.8B once into the persistent Modal Volume."""
     from huggingface_hub import snapshot_download
 
-    has_weights = os.path.isdir(MODEL_DIR) and any(
-        fn.endswith(".safetensors") for fn in os.listdir(MODEL_DIR)
+    has_weights = os.path.isfile(os.path.join(MODEL_DIR, "config.json")) and any(
+        fn.endswith(".safetensors")
+        and os.path.isfile(os.path.join(MODEL_DIR, fn))
+        for fn in os.listdir(MODEL_DIR)
     )
     if not has_weights:
         print(f"Downloading Qwen/Qwen3.5-0.8B to {MODEL_DIR} ...")
@@ -82,6 +86,9 @@ def run_remote(
     env["PYTHONUNBUFFERED"] = "1"
 
     out_path = "/tmp/score.json"
+    if os.path.exists(out_path):
+        os.remove(out_path)
+
     if mode == "baseline":
         cmd = [sys.executable, "evaluate.py", "--baseline", "--out", out_path]
         if slots:
@@ -115,7 +122,9 @@ def run_remote(
         raise RuntimeError(f"Command failed with exit code {proc.returncode}")
 
     score = None
-    if os.path.exists(out_path):
+    if mode in ("baseline", "eval"):
+        if not os.path.isfile(out_path):
+            raise RuntimeError(f"Evaluation completed without creating the report at {out_path}")
         with open(out_path) as f:
             score = json.load(f)
     return {"returncode": proc.returncode, "score": score}
@@ -140,11 +149,12 @@ def main(
         quick=quick,
     )
     if res.get("score") is not None:
-        out_file = out or os.path.join(
-            REPO_ROOT,
-            "my_submission",
-            "baseline_l4.json" if mode == "baseline" else "score_l4.json",
-        )
+        if out:
+            out_file = out
+        elif mode == "baseline":
+            out_file = os.path.join(REPO_ROOT, "my_submission", "baseline_l4.json")
+        else:
+            out_file = os.path.join(REPO_ROOT, submission, "score_l4.json")
         with open(out_file, "w") as f:
             json.dump(res["score"], f, indent=2)
         print(f"Saved Modal L4 report to {out_file}")
