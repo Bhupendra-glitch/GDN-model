@@ -43,7 +43,7 @@ The full-attention path, residuals, all model norms, MLPs, embedding, RoPE, and 
 | Chunk-start state `h` | `[B,H,N,Dk,Dv]` | Per-head, per-chunk matrix | Model dtype in the current kernel |
 | Final recurrent state | `[B,H,Dk,Dv]` | Key dimension then value dimension | FP32; zero-initialized by prefill and returned for later decode |
 | GDN output `o` | `[B,T,H,Dv]` | Token-major, contiguous | Model dtype |
-| Gated RMSNorm output | `[B*T,H*Dv]` logically | Flattened token/head rows | Model dtype; output projection consumes the reshaped `[B,T,H*Dv]` view |
+| Gated RMSNorm input/output | `[B*T*H,Dv]` | One row per token and GDN head | Input/output model dtype; shared per-head weight `[Dv]` |
 | GDN output projection | `[B,T,hidden]` | Token-major | Model dtype |
 
 The active slot contract also expects contiguous inputs. In the reference model, projections produce contiguous outputs and qkv is explicitly made contiguous after convolution. A replacement must preserve these assumptions or deliberately create the needed contiguous tensors.
@@ -72,9 +72,9 @@ Prefill starts with zero `S`. The chunkwise implementation computes local cumula
 
 ## Proposed custom architecture
 
-Add a submission-owned GDN model subclass/helper in a new file, for example `my_submission/custom_gdn_prefill.py`. It should subclass `Qwen35` and override only `_gdn` for prefill. The inherited `Qwen35.forward` continues to provide embeddings, cache handling, attention, residuals, MLPs, final normalization, and logits. For decode, the override delegates to the existing implementation so the task does not change decode behavior.
+The submission-owned GDN model subclass is implemented in [custom_gdn_prefill.py](./custom_gdn_prefill.py). It subclasses `Qwen35` and overrides only `_gdn` for prefill. The inherited `Qwen35.forward` continues to provide embeddings, cache handling, attention, residuals, MLPs, final normalization, and logits. For decode, the override delegates to the existing implementation so the task does not change decode behavior.
 
-A small `Backbone` wrapper can inherit the existing `SlotBackbone` prefill/decode interface while constructing the custom `Qwen35` subclass and the existing submission `Slots`. When implementation begins, `solution.py` must expose that wrapper as `Backbone`; it is intentionally unchanged in this planning task.
+`solution.py` now exposes a `Backbone` wrapper that constructs the custom model and existing submission `Slots`. `SlotBackboneFallback` retains the previous slot-backed model orchestration as a fallback.
 
 ### Pseudocode
 
@@ -95,7 +95,7 @@ class CustomGDNModel(Qwen35):
             qkv.contiguous(), a, b, layer.A_log, layer.dt_bias
         )
         y = slots.gated_rmsnorm(
-            reshape(o, [B*T, H*Dv]), reshape(z, [B*T, H*Dv]),
+            reshape(o, [B*T*H, Dv]), reshape(z, [B*T*H, Dv]),
             layer.norm_w, dims.eps
         )
         return linear(reshape(y, [B,T,H*Dv]), layer.out)

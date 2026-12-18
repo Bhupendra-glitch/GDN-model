@@ -50,13 +50,24 @@ def gated_rmsnorm(x, z, weight, eps):
 # This version is exactly that, written out, so you can see the interface; replace it with your optimized model.
 from gdnbench.backbone import SlotBackbone                                     # noqa: E402
 from gdnbench.slots import Slots                                               # noqa: E402
+from custom_gdn_prefill import CustomGDNPrefillModel                           # noqa: E402
+
+
+def _submission_slots():
+    return Slots(conv1d_prefill, conv1d_decode, gdn_prefill, gdn_decode, gated_rmsnorm)
+
+
+class SlotBackboneFallback(SlotBackbone):
+    """Original reference-model orchestration with the submission's kernel slots."""
+
+    def __init__(self, weights, dims):
+        super().__init__(weights, dims, _submission_slots())
 
 
 class Backbone(SlotBackbone):
-    def __init__(self, weights, dims):
-        # weights: your private copy of the bf16 weights ({name: CUDA tensor}); re-layout or quantize them here if you like
-        my_kernels = Slots(conv1d_prefill, conv1d_decode, gdn_prefill, gdn_decode, gated_rmsnorm)
-        super().__init__(weights, dims, my_kernels)
+    """Reference model flow with a submission-owned GDN prefill override."""
 
-    # prefill(input_ids [B, T], max_len) -> logits [B, vocab]   and   decode(input_ids [B]) -> logits [B, vocab]
-    # are inherited from SlotBackbone; override them in your own backbone.
+    def __init__(self, weights, dims):
+        self.model = CustomGDNPrefillModel(weights, dims)
+        self.slots = _submission_slots()
+        self.cache = None
