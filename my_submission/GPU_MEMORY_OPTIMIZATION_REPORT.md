@@ -1,0 +1,73 @@
+# GPU Memory Optimization Report
+
+## Status
+
+**GPU measurements and optimization experiments: PENDING.** This machine has CPU-only PyTorch, no CUDA device, no Triton installation, and an incomplete model checkpoint. No L4 jobs were launched. The static byte estimates below come from the local `config.json` dimensions and source-level tensor shapes; they are not observed peak VRAM or memory-traffic measurements.
+
+Machine-readable analysis: [gpu_memory_analysis.json](reports/gpu_memory_analysis.json). The report-only GDN candidate experiment status is in [gdn_memory_optimization.json](reports/gdn_memory_optimization.json).
+
+## Findings
+
+### GDN prefill — largest static scratch footprint
+
+The current prefill wrapper makes six launches: prep, KKT, triangular solve, UW, forward-H, and forward-O. It allocates padded Q/K/V/U/W/VN buffers, fp32 gate buffers, per-chunk A and inverse matrices, H states, final SSM state, and output. These tensor references coexist until the function returns, including scratch whose final consumer has already run.
+
+The model configuration is available locally (`H=16`, `D=128`), even though its weight shard is missing. For the official bf16 prefill benchmark shapes, the analyzer reports:
+
+| Shape (B x T) | Explicit scratch bytes | Returned state + output bytes | All live tensor bytes before return |
+|---|---:|---:|---:|
+| 1 x 4096 | 159,907,840 | 17,825,792 | 177,733,632 |
+| 4 x 2048 | 319,815,680 | 37,748,736 | 357,564,416 |
+| 1 x 16384 | 639,631,360 | 68,157,440 | 707,788,800 |
+
+These are sums of tensor sizes, excluding input tensors, allocator fragmentation, compiler/workspace allocations, and any extra model/backbone memory. They do **not** represent measured peak VRAM or global-memory traffic.
+
+### Other kernels and integration
+
+- **GDN decode:** in-place fp32 state, one launch, and distinct value-column tiles. Q/K and gate values are repeated across value tiles; whether a wider tile helps depends on L4 occupancy/register pressure.
+- **Convolution prefill/decode:** K=4 paths reuse a short time window / packed state and return or update state without a full state copy. Candidate tiling needs device measurement.
+- **Gated RMSNorm:** fused reduction/elementwise pass and one output allocation. Row tile and warp settings remain candidate tuning variables.
+- **Backbone data movement:** several `.contiguous()` calls follow operations that normally produce contiguous layouts; actual copy behavior and end-to-end benefit are not measured here. Reference attention/KV-cache behavior is unchanged.
+
+## Experiments and changes
+
+No production kernel arithmetic, launch defaults, or public interfaces were changed. The new optimizer script can correctness-gate and benchmark existing GDN `BLOCK_V`/warp candidates using official checks and timing helpers.
+
+Documented, **not implemented or measured**, experiments:
+
+1. Release A/Tinv and other consumed scratch after their final same-stream consumers; verify outputs/state and measured allocator reuse.
+2. Fuse chunk-local prep with KKT to reduce a launch and intermediate reads; first measure register/shared-memory pressure and occupancy.
+3. Sweep forward-H/forward-O and decode value tiles with correctness gating.
+
+There are no before/after timings, throughput results, peak-GPU-memory measurements, end-to-end latencies, or speedups to report.
+
+## CPU-compatible tests
+
+The added tests check allocation formulas, chunk-tail padding, dtype scaling, invalid arguments, report generation, and correctness-gated candidate selection. They do not execute Triton.
+
+Run:
+
+```powershell
+python -m unittest discover -s tests -v
+git diff --check
+```
+
+## Commands for the next stage
+
+Generate a static estimate for a specific shape without a GPU:
+
+```powershell
+python scripts/analyze_gpu_memory.py --batch 1 --sequence 16384 --heads 16 --head-dim 128 --dtype bf16
+```
+
+On a compatible CUDA/Triton environment with complete model weights, first validate, then run memory analysis and GDN candidate sweeps:
+
+```powershell
+python scripts/validate_l4_kernels.py
+python scripts/analyze_gpu_memory.py --quick
+python scripts/optimize_gdn_memory.py --quick
+python scripts/profile_triton_kernels.py --quick
+python evaluate.py my_submission --e2e-only --quick
+```
+
+Use the full (non-`--quick`) timing schedule for final comparisons. No Modal jobs are started by these commands.

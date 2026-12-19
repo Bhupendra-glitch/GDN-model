@@ -1,0 +1,105 @@
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton.",
+    "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+  ],
+  "environment": {
+    "blockers": [
+      "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+      "Triton is not installed; custom kernel imports and execution require Triton.",
+      "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+    ],
+    "cuda": {
+      "available": false,
+      "device_count": 0,
+      "devices": [],
+      "error": null
+    },
+    "dependencies": {
+      "huggingface_hub": {
+        "available": true,
+        "version": "0.35.3"
+      },
+      "safetensors": {
+        "available": true,
+        "version": "0.6.2"
+      },
+      "torch": {
+        "available": true,
+        "version": "2.7.0"
+      },
+      "triton": {
+        "available": false,
+        "version": null
+      }
+    },
+    "generated_at_utc": "2026-12-19T19:52:39.641971+00:00",
+    "gpu": null,
+    "model_weights": {
+      "available": false,
+      "config_present": true,
+      "error": "Expected config.json and all referenced safetensors shards.",
+      "missing_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ],
+      "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
+      "safetensors_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ]
+    },
+    "python": {
+      "implementation": "CPython",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "version": "3.13.1"
+    },
+    "pytorch": {
+      "cuda_build": null,
+      "version": "2.7.0+cpu"
+    },
+    "schema_version": 1,
+    "status": "BLOCKED",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton": {
+      "available": false,
+      "version": null
+    }
+  },
+  "experiments": [
+    {
+      "hypothesis": "Explicitly releasing A/Tinv/v/beta/u/w after their final consumers may reduce peak live allocations or allow safe caching-allocator reuse.",
+      "name": "release-consumed-prefill-scratch",
+      "risk": "Must remain ordered on the current CUDA stream; verify exact outputs/state and measured peak allocated/reserved bytes.",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "hypothesis": "A chunk-local prep+KKT launch could avoid a launch and rereading K/gc/beta from global memory.",
+      "name": "fuse-prefill-prep-and-kkt",
+      "risk": "Larger per-program working set may increase register/shared-memory pressure or reduce occupancy; numerical parity and spills require device measurement.",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "hypothesis": "GDN forward BLOCK_V and warp sweeps may alter state tile reuse, occupancy, and register pressure.",
+      "name": "forward-h-and-forward-o-tiling",
+      "risk": "Every candidate must pass official CHECK_SHAPES, benchmark shapes, and real activations before timing.",
+      "status": "CANDIDATES_DEFINED_IN_EXISTING_TUNER"
+    },
+    {
+      "hypothesis": "Different BLOCK_V/warp choices may improve small-batch utilization without changing recurrent math.",
+      "name": "decode-value-tile-sweep",
+      "risk": "q/k and gate loads are repeated per value tile; device profile is required to determine whether wider tiles help.",
+      "status": "CANDIDATES_DEFINED_IN_EXISTING_TUNER"
+    }
+  ],
+  "generated_at_utc": "2026-12-19T19:52:39.681250+00:00",
+  "gpu_execution_status": "PENDING",
+  "memory_method": "scripts.l4_pipeline.measure_peak_memory reports per-call extra allocated/reserved bytes after inputs are allocated.",
+  "note": "Static hypotheses and candidates are not measured improvements; no kernel defaults are changed.",
+  "production_kernel_changes": [],
+  "quick": false,
+  "results": {},
+  "schema_version": 1,
+  "status": "PENDING",
+  "timing_method": "Official gdnbench.kernel_bench.time_shape interleaved CUDA-event timing; only candidate correctness passes are timed."
+}
