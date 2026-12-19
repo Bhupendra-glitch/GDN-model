@@ -17,7 +17,7 @@ The tuning command applies temporary launch-parameter overrides around unchanged
 
 ## Local test status
 
-CPU-compatible tests cover candidate enumeration, launch-grid adjustment, override forwarding, correctness-gated recommendations, pending JSON reports, report-directory creation, and error tracebacks. These tests exercise profiling infrastructure only; they are not CUDA kernel validation.
+`python -m unittest discover -s tests -v` ran **42 tests: 41 passed, 1 GPU-only test skipped**. CPU-compatible cases cover candidate enumeration, launch-grid adjustment, override forwarding, correctness-gated recommendations, pending JSON reports, report-directory creation, and error tracebacks. These tests exercise profiling infrastructure only; they are not CUDA kernel validation.
 
 ## Commands
 

@@ -58,10 +58,12 @@ class GpuMemoryAnalysisTests(unittest.TestCase):
         notes = static_kernel_memory_notes()
         self.assertEqual(notes["gdn_prefill"]["launches"], 6)
         self.assertIn("BLOCK_V", notes["gdn_decode"]["safe_experiment"])
-        self.assertEqual(
-            sum(item["status"] == "NOT_IMPLEMENTED" for item in EXPERIMENT_HYPOTHESES),
-            2,
+        lifetime = next(
+            item for item in EXPERIMENT_HYPOTHESES
+            if item["name"] == "release-consumed-prefill-scratch"
         )
+        self.assertEqual(lifetime["status"], "IMPLEMENTED_PENDING_GPU_VALIDATION")
+        self.assertIn("benchmark_gdn_memory_lifetime.py", lifetime["benchmark"])
 
     def test_blocked_reports_are_pending_and_do_not_claim_results(self):
         environment = {
@@ -77,7 +79,7 @@ class GpuMemoryAnalysisTests(unittest.TestCase):
         self.assertEqual(analysis["gpu_measurements"]["kernel_profiles"], {})
         self.assertEqual(optimization["gpu_execution_status"], "PENDING")
         self.assertEqual(optimization["results"], {})
-        self.assertEqual(optimization["production_kernel_changes"], [])
+        self.assertTrue(optimization["production_kernel_changes"])
 
     def test_only_correctness_passing_candidates_can_be_recommended(self):
         candidates = [

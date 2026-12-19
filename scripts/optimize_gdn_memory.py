@@ -19,9 +19,11 @@ DEFAULT_OUT = os.path.join(REPORT_DIR, "gdn_memory_optimization.json")
 EXPERIMENT_HYPOTHESES = [
     {
         "name": "release-consumed-prefill-scratch",
-        "hypothesis": "Explicitly releasing A/Tinv/v/beta/u/w after their final consumers may reduce peak live allocations or allow safe caching-allocator reuse.",
-        "risk": "Must remain ordered on the current CUDA stream; verify exact outputs/state and measured peak allocated/reserved bytes.",
-        "status": "NOT_IMPLEMENTED",
+        "hypothesis": "Drop references to prefill intermediates after their final same-stream consumers to reduce peak live allocations.",
+        "risk": "CUDA ordering, exact output/state equivalence, and actual allocator savings still require GPU validation.",
+        "status": "IMPLEMENTED_PENDING_GPU_VALIDATION",
+        "implementation": "kernels.gdn_prefill.gdn_prefill; baseline retained as gdn_prefill_baseline",
+        "benchmark": "scripts/benchmark_gdn_memory_lifetime.py",
     },
     {
         "name": "fuse-prefill-prep-and-kkt",
@@ -154,9 +156,11 @@ def build_optimization_report(environment, quick=False):
         "gpu_execution_status": "PENDING",
         "experiments": EXPERIMENT_HYPOTHESES,
         "results": {},
-        "production_kernel_changes": [],
+        "production_kernel_changes": [
+            "GDN prefill releases consumed scratch references; arithmetic and launch configuration are unchanged."
+        ],
         "timing_method": "Official gdnbench.kernel_bench.time_shape interleaved CUDA-event timing; only candidate correctness passes are timed.",
-        "memory_method": "scripts.l4_pipeline.measure_peak_memory reports per-call extra allocated/reserved bytes after inputs are allocated.",
+        "memory_method": "Tuning candidates use per-call extra allocated/reserved bytes; scratch-lifetime A/B uses scripts/benchmark_gdn_memory_lifetime.py.",
         "quick": quick,
         "blockers": environment.get("blockers", []),
         "note": "Static hypotheses and candidates are not measured improvements; no kernel defaults are changed.",

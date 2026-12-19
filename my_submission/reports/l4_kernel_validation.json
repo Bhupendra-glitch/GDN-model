@@ -5,7 +5,7 @@
     "Required Qwen3.5-0.8B model configuration/weights are unavailable."
   ],
   "environment_status": "BLOCKED",
-  "generated_at_utc": "2026-12-19T19:13:41.787990+00:00",
+  "generated_at_utc": "2026-12-19T20:06:54.849108+00:00",
   "gpu": null,
   "kernels": {},
   "reason": "Validation requires a ready CUDA/Triton environment and available model weights.",

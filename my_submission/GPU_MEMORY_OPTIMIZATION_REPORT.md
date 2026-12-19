@@ -33,9 +33,9 @@ These are sums of tensor sizes, excluding input tensors, allocator fragmentation
 
 No production kernel arithmetic, launch defaults, or public interfaces were changed. The new optimizer script can correctness-gate and benchmark existing GDN `BLOCK_V`/warp candidates using official checks and timing helpers.
 
-Documented, **not implemented or measured**, experiments:
+The first experiment below is implemented with a retained baseline, but remains **unvalidated and unmeasured on a GPU**. The others are documented candidates:
 
-1. Release A/Tinv and other consumed scratch after their final same-stream consumers; verify outputs/state and measured allocator reuse.
+1. Release consumed GDN prefill scratch after final same-stream consumers. `gdn_prefill_baseline` retains old lifetimes; `scripts/benchmark_gdn_memory_lifetime.py` gates A/B correctness and collects warmed peak allocated/reserved memory plus latency. The report remains PENDING until CUDA/Triton/model prerequisites are available.
 2. Fuse chunk-local prep with KKT to reduce a launch and intermediate reads; first measure register/shared-memory pressure and occupancy.
 3. Sweep forward-H/forward-O and decode value tiles with correctness gating.
 

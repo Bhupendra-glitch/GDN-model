@@ -28,7 +28,7 @@ Therefore, no real kernel correctness case, L4 performance measurement, or full-
 
 The audit corrected the profiler’s `gated_rmsnorm` metadata to report the normalization dimension rather than the convolution width, and added a regression test. The `gdn_prefill` module header was also corrected from five launches to six. No kernel math, public signatures, evaluator code, or numerical tolerances were changed.
 
-The CPU-compatible suite completed with **27 tests passing**. This includes synthetic CPU model/reference and cache tests plus profiling/report infrastructure tests; none substitutes for the official CUDA kernel checks.
+The current CPU-compatible suite ran **42 tests: 41 passed, 1 GPU-only test skipped**. This includes synthetic CPU model/reference and cache tests plus profiling/report infrastructure tests; none substitutes for the official CUDA kernel checks.
 
 Run CPU-compatible tests from the repository root:
 

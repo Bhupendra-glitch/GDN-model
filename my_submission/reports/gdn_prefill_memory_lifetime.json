@@ -36,7 +36,7 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-19T19:58:44.853407+00:00",
+    "generated_at_utc": "2026-12-19T20:07:02.386014+00:00",
     "gpu": null,
     "model_weights": {
       "available": false,
@@ -68,7 +68,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-19T19:58:44.878549+00:00",
+  "generated_at_utc": "2026-12-19T20:07:02.423988+00:00",
   "gpu_execution_status": "PENDING",
   "measurements": [],
   "memory_method": "Warm each implementation, synchronize, release warm-up outputs, empty allocator cache, reset peak stats, then measure allocated/reserved peaks with inputs held live.",

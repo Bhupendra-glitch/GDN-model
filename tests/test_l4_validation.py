@@ -7,6 +7,7 @@ from unittest.mock import patch
 from scripts.l4_pipeline import (
     build_pending_benchmark_report,
     build_validation_report,
+    inspect_model_directory,
     readiness_blockers,
     raise_for_command_failure,
     write_json_report,
@@ -55,6 +56,32 @@ class L4PipelineReportTests(unittest.TestCase):
     def test_missing_triton_is_a_preflight_blocker(self):
         blockers = readiness_blockers(self._environment(triton=False))
         self.assertTrue(any("Triton is not installed" in blocker for blocker in blockers))
+
+    def test_checkpoint_inspection_requires_every_indexed_shard(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with open(os.path.join(directory, "config.json"), "w", encoding="utf-8") as stream:
+                json.dump({}, stream)
+            with open(
+                os.path.join(directory, "model.safetensors.index.json"),
+                "w",
+                encoding="utf-8",
+            ) as stream:
+                json.dump(
+                    {"weight_map": {"a": "part-1.safetensors", "b": "part-2.safetensors"}},
+                    stream,
+                )
+            with open(os.path.join(directory, "part-1.safetensors"), "wb") as stream:
+                stream.write(b"test")
+
+            incomplete = inspect_model_directory(directory)
+            self.assertFalse(incomplete["available"])
+            self.assertEqual(incomplete["missing_shards"], ["part-2.safetensors"])
+
+            with open(os.path.join(directory, "part-2.safetensors"), "wb") as stream:
+                stream.write(b"test")
+            complete = inspect_model_directory(directory)
+            self.assertTrue(complete["available"])
+            self.assertEqual(complete["missing_shards"], [])
 
     def test_pending_benchmark_reports_blockers_without_measurements(self):
         report = build_pending_benchmark_report(

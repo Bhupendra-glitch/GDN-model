@@ -2,7 +2,7 @@
 
 ## Status
 
-**PENDING — no GPU E2E batches have run.** The machine-readable result is [backbone_e2e_correctness.json](reports/backbone_e2e_correctness.json). The local preflight reports CPU-only PyTorch, no CUDA device, no Triton installation, and an unavailable model safetensors shard. No L4 results are claimed.
+**PENDING — no GPU E2E batches have run.** The latest machine-readable result is [backbone_e2e_correctness.json](reports/backbone_e2e_correctness.json): 0 of 14 batches tested. The local preflight reports CPU-only PyTorch, no CUDA device, no Triton installation, and an unavailable model safetensors shard. No L4 results are claimed.
 
 ## Coverage
 
@@ -14,7 +14,7 @@ Cache checks cover initialization and reset across batches, batch/length metadat
 
 ## Local regression status
 
-`python -m unittest discover -s tests -v` exercises the runner with CPU mock Backbones and the existing small CPU reference/custom model tests (**17 tests pass**). These tests validate runner logic and small synthetic CPU parity only; they are **not** real-checkpoint or GPU E2E results. See the JSON report for the current batch counts and environment.
+`python -m unittest discover -s tests -v` ran **42 tests: 41 passed, 1 GPU-only test skipped**. CPU mock Backbones and small synthetic CPU reference/custom model cases validate runner logic only; they are **not** real-checkpoint or GPU E2E results.
 
 ## Commands
 

@@ -73,8 +73,8 @@ def _resolve_model_path(repo_root):
         return None, f"{type(exc).__name__}: {exc}"
 
 
-def inspect_model_weights(repo_root=ROOT):
-    model_path, resolution_error = _resolve_model_path(repo_root)
+def inspect_model_directory(model_path):
+    """Check that config and every indexed safetensors shard exist in a checkpoint directory."""
     if not model_path:
         return {
             "available": False,
@@ -82,9 +82,9 @@ def inspect_model_weights(repo_root=ROOT):
             "config_present": False,
             "safetensors_shards": [],
             "missing_shards": [],
-            "error": resolution_error,
+            "error": "No model checkpoint directory was provided.",
         }
-
+    model_path = os.path.abspath(model_path)
     config_path = os.path.join(model_path, "config.json")
     shard_paths = []
     missing_shards = []
@@ -121,6 +121,20 @@ def inspect_model_weights(repo_root=ROOT):
             "missing_shards": [],
             "error": f"{type(exc).__name__}: {exc}",
         }
+
+
+def inspect_model_weights(repo_root=ROOT):
+    model_path, resolution_error = _resolve_model_path(repo_root)
+    if not model_path:
+        return {
+            "available": False,
+            "path": None,
+            "config_present": False,
+            "safetensors_shards": [],
+            "missing_shards": [],
+            "error": resolution_error,
+        }
+    return inspect_model_directory(model_path)
 
 
 def collect_environment(repo_root=ROOT):

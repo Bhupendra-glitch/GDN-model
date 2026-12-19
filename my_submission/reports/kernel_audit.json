@@ -12,12 +12,14 @@
     ],
     "reviewed": [
       "my_submission/solution.py",
+      "my_submission/modal_eval.py",
       "my_submission/custom_gdn_prefill.py",
       "gdnbench/reference.py",
       "gdnbench/kernel_bench.py",
       "gdnbench/settings.py",
       "scripts/validate_l4_kernels.py",
       "scripts/validate_backbone_e2e.py",
+      "scripts/l4_pipeline.py",
       "scripts/kernel_tuning.py",
       "tests/",
       "my_submission/reports/"
@@ -35,7 +37,7 @@
   },
   "summary": {
     "confirmed_kernel_correctness_defects": 0,
-    "confirmed_tooling_defects": 1,
+    "confirmed_tooling_defects": 2,
     "documentation_defects": 1,
     "production_kernel_math_changed": false,
     "performance_changes_with_measurement_evidence": 0,
@@ -46,14 +48,20 @@
     "my_submission/KERNEL_CORRECTNESS_REPORT.md",
     "my_submission/kernels/gdn_prefill.py",
     "my_submission/reports/kernel_audit.json",
+    "my_submission/modal_eval.py",
+    "requirements.txt",
+    "scripts/l4_pipeline.py",
     "scripts/kernel_tuning.py",
-    "tests/test_kernel_profiling.py"
+    "tests/test_kernel_profiling.py",
+    "tests/test_l4_validation.py"
   ],
   "local_tests": {
     "command": "python -m unittest discover -s tests -v",
-    "passed": 27,
+    "tests_run": 42,
+    "passed": 41,
     "failed": 0,
-    "classification": "CPU and mock-based tests; not GPU kernel validation",
+    "skipped": 1,
+    "classification": "CPU and mock-based tests; one GPU-only test skipped; not GPU kernel validation",
     "git_diff_check": "PASS",
     "python_syntax_check": "PASS"
   },
@@ -81,6 +89,21 @@
       "fix": "Correct the header to six launches.",
       "files": [
         "my_submission/kernels/gdn_prefill.py"
+      ]
+    },
+    {
+      "id": "modal-checkpoint-shard-completeness",
+      "severity": "MEDIUM",
+      "status": "FIXED",
+      "component": "Modal model provisioning",
+      "root_cause": "The Modal runner considered a checkpoint usable when its config and any single safetensors shard existed, even if the safetensors index referenced missing shards.",
+      "impact": "A partially populated persistent volume could bypass the model download and fail later during weight loading.",
+      "fix": "Reuse the shared checkpoint inspector before and after snapshot download; reject the checkpoint if any indexed shard is missing. Pin the Modal Python 3.12 image's torch/Triton pair and add CPU tests for indexed shard completeness.",
+      "files": [
+        "my_submission/modal_eval.py",
+        "scripts/l4_pipeline.py",
+        "requirements.txt",
+        "tests/test_l4_validation.py"
       ]
     }
   ],

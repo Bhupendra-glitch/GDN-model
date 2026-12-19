@@ -58,6 +58,8 @@ When run in the required CUDA/Triton environment, the evaluator:
 | Geometric-mean speedup | Not measured |
 | Evaluator JSON report | Not generated |
 
+The current standalone runner `python scripts/validate_backbone_e2e.py` was also invoked. It wrote `reports/backbone_e2e_correctness.json` with status `PENDING`, `batches_expected=14`, and `batches_tested=0`; this is an honest blocker report, not a completed correctness result. The official `evaluate.py` E2E timing path was not run in this pass because preflight still detects missing CUDA/Triton and model weights. The latest CPU suite ran **42 tests: 41 passed, 1 GPU-only test skipped**.
+
 ## Retry
 
 Install/use the repository's intended CUDA-enabled Python environment with compatible PyTorch and Triton, ensure the model and development data are available, then run:

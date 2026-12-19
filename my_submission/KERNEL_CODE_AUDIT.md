@@ -12,6 +12,7 @@ This is a static code audit plus CPU-side tests. It is **not** evidence that the
 
 1. **Profiler metadata used the wrong dimension for `gated_rmsnorm` (medium, tooling only).** The normalization output’s hidden width is `LayerParams.D`; `LayerParams.C` is the convolution channel width. The profiler was reporting `next_power_of_2(C)` as `BLOCK_D`, although the kernel wrapper derives the launch width from the actual normalization input. This did not alter kernel launches, but could mislead candidate/profile interpretation. The metadata now uses `params.D`, with a regression test that deliberately distinguishes `D` and `C`.
 2. **`gdn_prefill` launch-count documentation was stale (low).** The wrapper performs six Triton launches (prep, KKT, triangular solve, UW, forward-H, forward-O), while its pipeline header said five. The comment now states six.
+3. **Modal checkpoint readiness accepted a partial shard set (medium, provisioning).** The runner previously skipped download when `config.json` and any one safetensors file existed, even if the model index referenced additional missing shards. It now reuses the shared checkpoint inspector, retries the download for incomplete checkpoints, and raises a clear error if the checkpoint is still incomplete. CPU regression tests cover complete and missing indexed shards.
 
 ### No confirmed kernel defect from static review
 
@@ -39,7 +40,7 @@ No launch-parameter or arithmetic changes were made to production kernels: there
 
 ## Local verification
 
-`python -m unittest discover -s tests -v` passed **27 tests**. Changed Python sources passed syntax compilation, and `git diff --check` passed. These checks cover CPU/mock infrastructure and the profiler metadata regression; they do not compile or execute Triton kernels.
+`python -m unittest discover -s tests -v` ran **42 tests: 41 passed, 1 GPU-only test skipped**. `git diff --check` passed. These checks cover CPU/mock infrastructure, the profiler metadata regression, and checkpoint completeness; they do not compile or execute Triton kernels.
 
 ## Priorities
 

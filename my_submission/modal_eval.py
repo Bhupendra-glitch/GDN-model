@@ -22,7 +22,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from scripts.l4_pipeline import raise_for_command_failure
+from scripts.l4_pipeline import inspect_model_directory, raise_for_command_failure
 
 MODEL_DIR = "/hf_cache/qwen35-0.8b"
 
@@ -32,7 +32,7 @@ volume = modal.Volume.from_name("gdn-qwen35-08b-cache", create_if_missing=True)
 
 image = (
     modal.Image.from_registry("nvidia/cuda:12.8.0-devel-ubuntu22.04", add_python="3.12")
-    .pip_install("torch>=2.5", "safetensors", "huggingface_hub")
+    .pip_install("torch==2.5.1", "triton==3.1.0", "safetensors", "huggingface_hub")
     .add_local_dir(
         REPO_ROOT,
         "/root/work",
@@ -59,18 +59,20 @@ def _ensure_model_downloaded() -> str:
     """Download Qwen/Qwen3.5-0.8B once into the persistent Modal Volume."""
     from huggingface_hub import snapshot_download
 
-    has_weights = os.path.isfile(os.path.join(MODEL_DIR, "config.json")) and any(
-        fn.endswith(".safetensors")
-        and os.path.isfile(os.path.join(MODEL_DIR, fn))
-        for fn in os.listdir(MODEL_DIR)
-    )
-    if not has_weights:
+    checkpoint = inspect_model_directory(MODEL_DIR)
+    if not checkpoint["available"]:
         print(f"Downloading Qwen/Qwen3.5-0.8B to {MODEL_DIR} ...")
         snapshot_download(
             "Qwen/Qwen3.5-0.8B",
             local_dir=MODEL_DIR,
             allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja"],
         )
+        checkpoint = inspect_model_directory(MODEL_DIR)
+        if not checkpoint["available"]:
+            raise RuntimeError(
+                "Qwen3.5-0.8B checkpoint is incomplete after download: "
+                f"{checkpoint['error']}; missing shards={checkpoint['missing_shards']}"
+            )
         volume.commit()
     return MODEL_DIR
 

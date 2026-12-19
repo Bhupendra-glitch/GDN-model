@@ -34,7 +34,7 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-19T19:37:53.895034+00:00",
+    "generated_at_utc": "2026-12-19T20:07:05.184489+00:00",
     "gpu": null,
     "model_weights": {
       "available": false,
@@ -66,7 +66,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-19T19:37:53.935716+00:00",
+  "generated_at_utc": "2026-12-19T20:07:05.228879+00:00",
   "gpu_execution_status": "PENDING",
   "method": "Official correctness checks followed by evaluator interleaved CUDA-event timing.",
   "quick": false,

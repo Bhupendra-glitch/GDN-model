@@ -36,6 +36,8 @@ The benchmark runs official `gdn_prefill` reference checks on evaluator check an
 
 On this host, PyTorch is CPU-only, CUDA and Triton are unavailable, and the required model weight shard is missing. Accordingly the A/B report is `PENDING` with no measurements. GPU tests are skipped in this environment.
 
+The latest `python -m unittest discover -s tests -v` run executed **42 tests: 41 passed, 1 GPU-only test skipped**. `git diff --check` passed. The CPU lifetime tests verify source-level release ordering and pending-report generation; they do not prove CUDA allocator reuse or numerical equivalence.
+
 Run local CPU-compatible tests:
 
 ```powershell

@@ -1,5 +1,6 @@
-# Required
-torch>=2.5            # with CUDA; Triton ships with it on Linux
+# General development floor. For the reproducible Linux/Python 3.12 Modal image,
+# modal_eval.py pins the matched torch 2.5.1 / triton 3.1.0 pair.
+torch>=2.5            # CUDA-enabled build required for GPU execution; Triton ships with it on Linux
 safetensors
 huggingface_hub       # to download / locate the model: huggingface-cli download Qwen/Qwen3.5-0.8B
 

@@ -34,7 +34,7 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-19T19:52:39.641971+00:00",
+    "generated_at_utc": "2026-12-19T20:07:12.788723+00:00",
     "gpu": null,
     "model_weights": {
       "available": false,
@@ -68,10 +68,12 @@
   },
   "experiments": [
     {
-      "hypothesis": "Explicitly releasing A/Tinv/v/beta/u/w after their final consumers may reduce peak live allocations or allow safe caching-allocator reuse.",
+      "benchmark": "scripts/benchmark_gdn_memory_lifetime.py",
+      "hypothesis": "Drop references to prefill intermediates after their final same-stream consumers to reduce peak live allocations.",
+      "implementation": "kernels.gdn_prefill.gdn_prefill; baseline retained as gdn_prefill_baseline",
       "name": "release-consumed-prefill-scratch",
-      "risk": "Must remain ordered on the current CUDA stream; verify exact outputs/state and measured peak allocated/reserved bytes.",
-      "status": "NOT_IMPLEMENTED"
+      "risk": "CUDA ordering, exact output/state equivalence, and actual allocator savings still require GPU validation.",
+      "status": "IMPLEMENTED_PENDING_GPU_VALIDATION"
     },
     {
       "hypothesis": "A chunk-local prep+KKT launch could avoid a launch and rereading K/gc/beta from global memory.",
@@ -92,11 +94,13 @@
       "status": "CANDIDATES_DEFINED_IN_EXISTING_TUNER"
     }
   ],
-  "generated_at_utc": "2026-12-19T19:52:39.681250+00:00",
+  "generated_at_utc": "2026-12-19T20:07:12.823662+00:00",
   "gpu_execution_status": "PENDING",
-  "memory_method": "scripts.l4_pipeline.measure_peak_memory reports per-call extra allocated/reserved bytes after inputs are allocated.",
+  "memory_method": "Tuning candidates use per-call extra allocated/reserved bytes; scratch-lifetime A/B uses scripts/benchmark_gdn_memory_lifetime.py.",
   "note": "Static hypotheses and candidates are not measured improvements; no kernel defaults are changed.",
-  "production_kernel_changes": [],
+  "production_kernel_changes": [
+    "GDN prefill releases consumed scratch references; arithmetic and launch configuration are unchanged."
+  ],
   "quick": false,
   "results": {},
   "schema_version": 1,
