@@ -6,6 +6,9 @@ Usage examples:
     modal run my_submission/modal_eval.py --mode eval --slots gated_rmsnorm --kernels-only --quick
     modal run my_submission/modal_eval.py --mode eval --e2e-only --quick
     modal run my_submission/modal_eval.py --mode eval
+    modal run my_submission/modal_eval.py --mode preflight
+    modal run my_submission/modal_eval.py --mode validate
+    modal run my_submission/modal_eval.py --mode benchmark
 """
 import json
 import os
@@ -88,6 +91,8 @@ def run_remote(
     out_path = "/tmp/score.json"
     if os.path.exists(out_path):
         os.remove(out_path)
+    report_path = None
+    report_name = None
 
     if mode == "baseline":
         cmd = [sys.executable, "evaluate.py", "--baseline", "--out", out_path]
@@ -113,21 +118,49 @@ def run_remote(
             cmd.append("--e2e-only")
         if quick:
             cmd.append("--quick")
+    elif mode == "preflight":
+        report_name = "l4_environment.json"
+        report_path = f"/tmp/{report_name}"
+        cmd = [sys.executable, "scripts/l4_preflight.py", "--out", report_path]
+    elif mode == "validate":
+        report_name = "l4_kernel_validation.json"
+        report_path = f"/tmp/{report_name}"
+        cmd = [sys.executable, "scripts/validate_l4_kernels.py", "--submission", submission, "--out", report_path]
+    elif mode == "benchmark":
+        report_name = "l4_kernel_benchmark.json"
+        report_path = f"/tmp/{report_name}"
+        cmd = [
+            sys.executable,
+            "scripts/benchmark_l4_kernels.py",
+            "--submission",
+            submission,
+            "--out",
+            report_path,
+        ]
+        if quick:
+            cmd.append("--quick")
     else:
-        raise ValueError(f"Unknown mode: {mode}")
+        raise ValueError(f"Unknown mode: {mode}. Expected baseline, profile, eval, preflight, validate, or benchmark.")
 
     print("Running on Modal L4:", " ".join(cmd), flush=True)
     proc = subprocess.run(cmd, cwd="/root/work", env=env)
-    if proc.returncode != 0:
+    report_modes = ("preflight", "validate", "benchmark")
+    if proc.returncode != 0 and mode not in report_modes:
         raise RuntimeError(f"Command failed with exit code {proc.returncode}")
 
     score = None
+    report = None
     if mode in ("baseline", "eval"):
         if not os.path.isfile(out_path):
             raise RuntimeError(f"Evaluation completed without creating the report at {out_path}")
         with open(out_path) as f:
             score = json.load(f)
-    return {"returncode": proc.returncode, "score": score}
+    elif mode in report_modes:
+        if not os.path.isfile(report_path):
+            raise RuntimeError(f"{mode} completed without creating the report at {report_path}")
+        with open(report_path, encoding="utf-8") as f:
+            report = json.load(f)
+    return {"returncode": proc.returncode, "score": score, "report": report, "report_name": report_name}
 
 
 @app.local_entrypoint()
@@ -157,4 +190,12 @@ def main(
             out_file = os.path.join(REPO_ROOT, submission, "score_l4.json")
         with open(out_file, "w") as f:
             json.dump(res["score"], f, indent=2)
+        print(f"Saved Modal L4 report to {out_file}")
+    if res.get("report") is not None:
+        reports_dir = os.path.join(REPO_ROOT, "my_submission", "reports")
+        os.makedirs(reports_dir, exist_ok=True)
+        out_file = out or os.path.join(reports_dir, res["report_name"])
+        with open(out_file, "w", encoding="utf-8") as f:
+            json.dump(res["report"], f, indent=2)
+            f.write("\n")
         print(f"Saved Modal L4 report to {out_file}")

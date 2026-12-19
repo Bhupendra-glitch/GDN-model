@@ -1,0 +1,20 @@
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton.",
+    "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+  ],
+  "environment_status": "BLOCKED",
+  "generated_at_utc": "2026-12-19T19:04:23.287063+00:00",
+  "gpu": null,
+  "kernels": {},
+  "reason": "Validation requires a ready CUDA/Triton environment and available model weights.",
+  "schema_version": 1,
+  "status": "PENDING",
+  "summary": {
+    "cases": 0,
+    "failed": 0,
+    "kernels": 0,
+    "passed": 0
+  }
+}
