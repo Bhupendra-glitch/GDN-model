@@ -1,0 +1,100 @@
+{
+  "batches": [],
+  "batches_expected": 14,
+  "batches_failed": 0,
+  "batches_passed": 0,
+  "batches_tested": 0,
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton.",
+    "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+  ],
+  "cache_validation": {
+    "batches_checked": 0,
+    "cache_resets_checked": 0,
+    "decode_steps_checked": 0,
+    "errors": [],
+    "prefill_cache_sets_checked": 0,
+    "recurrent_state_tensors": 0,
+    "recurrent_state_tensors_changed": 0,
+    "status": "PENDING"
+  },
+  "environment": {
+    "blockers": [
+      "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+      "Triton is not installed; custom kernel imports and execution require Triton.",
+      "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+    ],
+    "cuda": {
+      "available": false,
+      "device_count": 0,
+      "devices": [],
+      "error": null
+    },
+    "dependencies": {
+      "huggingface_hub": {
+        "available": true,
+        "version": "0.35.3"
+      },
+      "safetensors": {
+        "available": true,
+        "version": "0.6.2"
+      },
+      "torch": {
+        "available": true,
+        "version": "2.7.0"
+      },
+      "triton": {
+        "available": false,
+        "version": null
+      }
+    },
+    "generated_at_utc": "2026-12-19T19:29:35.385317+00:00",
+    "gpu": null,
+    "model_weights": {
+      "available": false,
+      "config_present": true,
+      "error": "Expected config.json and all referenced safetensors shards.",
+      "missing_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ],
+      "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
+      "safetensors_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ]
+    },
+    "python": {
+      "implementation": "CPython",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "version": "3.13.1"
+    },
+    "pytorch": {
+      "cuda_build": null,
+      "version": "2.7.0+cpu"
+    },
+    "schema_version": 1,
+    "status": "BLOCKED",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton": {
+      "available": false,
+      "version": null
+    }
+  },
+  "generated_at_utc": "2026-12-19T19:29:35.442201+00:00",
+  "gpu_execution_status": "PENDING",
+  "metrics": {
+    "finite": null,
+    "max_abs_error": null,
+    "max_kl": null,
+    "max_relative_error": null,
+    "mean_kl": null,
+    "passed": null,
+    "positions": 0,
+    "top1_agreement": null,
+    "top1_strict": null
+  },
+  "reason": "E2E execution requires CUDA, Triton, and the complete model weights.",
+  "schema_version": 1,
+  "status": "PENDING"
+}
