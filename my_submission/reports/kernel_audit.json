@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20",
+  "status": "STATIC_AUDIT_COMPLETE_GPU_VALIDATION_PENDING",
+  "scope": {
+    "kernels": [
+      "gdn_prefill",
+      "gdn_decode",
+      "gated_rmsnorm",
+      "conv1d_prefill",
+      "conv1d_decode"
+    ],
+    "reviewed": [
+      "my_submission/solution.py",
+      "my_submission/custom_gdn_prefill.py",
+      "gdnbench/reference.py",
+      "gdnbench/kernel_bench.py",
+      "gdnbench/settings.py",
+      "scripts/validate_l4_kernels.py",
+      "scripts/validate_backbone_e2e.py",
+      "scripts/kernel_tuning.py",
+      "tests/",
+      "my_submission/reports/"
+    ]
+  },
+  "environment": {
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "gpu_validation": "PENDING",
+    "blockers": [
+      "CUDA is unavailable; the installed PyTorch build is CPU-only.",
+      "Triton is not installed.",
+      "The required model safetensors shard is missing."
+    ],
+    "modal_jobs_launched": false
+  },
+  "summary": {
+    "confirmed_kernel_correctness_defects": 0,
+    "confirmed_tooling_defects": 1,
+    "documentation_defects": 1,
+    "production_kernel_math_changed": false,
+    "performance_changes_with_measurement_evidence": 0,
+    "gpu_correctness_cases_executed": 0
+  },
+  "files_changed": [
+    "my_submission/KERNEL_CODE_AUDIT.md",
+    "my_submission/KERNEL_CORRECTNESS_REPORT.md",
+    "my_submission/kernels/gdn_prefill.py",
+    "my_submission/reports/kernel_audit.json",
+    "scripts/kernel_tuning.py",
+    "tests/test_kernel_profiling.py"
+  ],
+  "local_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "passed": 27,
+    "failed": 0,
+    "classification": "CPU and mock-based tests; not GPU kernel validation",
+    "git_diff_check": "PASS",
+    "python_syntax_check": "PASS"
+  },
+  "findings": [
+    {
+      "id": "profiler-rmsnorm-dimension",
+      "severity": "MEDIUM",
+      "status": "FIXED",
+      "component": "profiling metadata",
+      "root_cause": "The gated_rmsnorm profile metadata used LayerParams.C (convolution width) instead of LayerParams.D (normalization width) for BLOCK_D.",
+      "impact": "Reported configuration could misstate the dimension used by the normalization kernel; this did not change actual kernel launches.",
+      "fix": "Use params.D and add a focused regression test with deliberately different C and D values.",
+      "files": [
+        "scripts/kernel_tuning.py",
+        "tests/test_kernel_profiling.py"
+      ]
+    },
+    {
+      "id": "gdn-prefill-launch-count-doc",
+      "severity": "LOW",
+      "status": "FIXED",
+      "component": "documentation",
+      "root_cause": "The pipeline header claimed five launches but enumerated and implemented six.",
+      "impact": "Documentation could mislead launch-overhead analysis.",
+      "fix": "Correct the header to six launches.",
+      "files": [
+        "my_submission/kernels/gdn_prefill.py"
+      ]
+    }
+  ],
+  "kernels": {
+    "gdn_prefill": {
+      "static_status": "NO_CONFIRMED_DEFECT",
+      "gpu_correctness": "PENDING",
+      "risks": [
+        "BF16 intermediate storage and fp32 final state must be checked against official tolerances.",
+        "T_pad tail behavior and partial final chunks need device execution.",
+        "Multiple large scratch allocations require peak-memory measurement."
+      ]
+    },
+    "gdn_decode": {
+      "static_status": "NO_CONFIRMED_DEFECT",
+      "gpu_correctness": "PENDING",
+      "risks": [
+        "Sequential state mutation and accumulated numerical drift need repeated decode testing."
+      ]
+    },
+    "gated_rmsnorm": {
+      "static_status": "NO_CONFIRMED_DEFECT",
+      "gpu_correctness": "PENDING",
+      "risks": [
+        "Non-power-of-two dimension masks and irregular row tails require official device tests."
+      ]
+    },
+    "conv1d_prefill": {
+      "static_status": "NO_CONFIRMED_DEFECT",
+      "gpu_correctness": "PENDING",
+      "risks": [
+        "Short-sequence padding and exact state packing require official device tests."
+      ]
+    },
+    "conv1d_decode": {
+      "static_status": "NO_CONFIRMED_DEFECT",
+      "gpu_correctness": "PENDING",
+      "risks": [
+        "In-place state equality across all batch branches and fallback shapes requires official device tests."
+      ]
+    }
+  },
+  "backbone": {
+    "static_status": "INTEGRATION_REVIEWED_GPU_UNVERIFIED",
+    "notes": [
+      "Custom linear-attention paths use the submission slots; reference attention/KV-cache behavior is retained.",
+      "CPU mock tests exercise cache initialization, replacement, and repeated decode but are not model/GPU correctness."
+    ]
+  },
+  "performance": {
+    "measurements_available": false,
+    "production_launch_parameters_changed": false,
+    "note": "No arbitrary tuning changes were made without L4 profiling evidence."
+  },
+  "validation": {
+    "commands_required_on_compatible_gpu": [
+      "python scripts/validate_l4_kernels.py",
+      "python scripts/validate_backbone_e2e.py",
+      "python scripts/profile_triton_kernels.py",
+      "python scripts/autotune_kernels.py"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ from scripts.kernel_tuning import (
     build_pending_report,
     candidate_configurations,
     candidate_correctness_passed,
+    default_launch_configuration,
     select_fastest_candidate,
 )
 from scripts.l4_pipeline import write_json_report
@@ -34,6 +35,11 @@ class KernelProfilingTests(unittest.TestCase):
             self.assertEqual(candidates[0], {"name": "wrapper-default", "launch_overrides": {}})
             self.assertGreater(len(candidates), 1)
             self.assertEqual(len({item["name"] for item in candidates}), len(candidates))
+
+    def test_rmsnorm_launch_report_uses_hidden_dimension_not_convolution_width(self):
+        params = type("Params", (), {"D": 128, "C": 6144})()
+        config = default_launch_configuration("gated_rmsnorm", 4096, params)
+        self.assertEqual(config["BLOCK_D"], 128)
 
     def test_grid_is_recomputed_when_candidate_blocks_change(self):
         x = type("Tensor", (), {"shape": (3, 70, 192)})()

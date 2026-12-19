@@ -119,7 +119,7 @@ def default_launch_configuration(slot, shape, params):
             block_r, warps = 16, 2
         else:
             block_r, warps = 1, 4
-        return {"BLOCK_R": block_r, "BLOCK_D": 1 << (params.C - 1).bit_length(), "num_warps": warps}
+        return {"BLOCK_R": block_r, "BLOCK_D": 1 << (params.D - 1).bit_length(), "num_warps": warps}
     if slot == "conv1d_prefill":
         batch, length = shape
         return {

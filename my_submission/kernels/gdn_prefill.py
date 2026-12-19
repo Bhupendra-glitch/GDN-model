@@ -1,6 +1,6 @@
 """Fused chunkwise Triton kernels for gdn_prefill (CHUNK = 64).
 
-Pipeline (5 kernel launches for any sequence length T):
+Pipeline (6 kernel launches for any sequence length T):
   1. _gdn_prefill_prep_kernel: fused q/k L2-norm, q scaling, g = -exp(A_log)*softplus(a+dt_bias),
      chunkwise inclusive cumsum gc, beta = sigmoid(b), and layout transpose [B,T,C] -> [B,H,T_pad,D].
   2. _chunk_kkt_kernel: computes strictly lower-triangular intra-chunk matrix A [B,H,n,64,64] fp32.
