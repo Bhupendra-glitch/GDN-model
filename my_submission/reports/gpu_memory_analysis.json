@@ -34,7 +34,7 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-19T19:52:35.939538+00:00",
+    "generated_at_utc": "2026-12-19T20:00:09.525694+00:00",
     "gpu": null,
     "model_weights": {
       "available": false,
@@ -66,7 +66,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-19T19:52:35.980974+00:00",
+  "generated_at_utc": "2026-12-19T20:00:09.556615+00:00",
   "gpu_measurements": {
     "correctness": {},
     "end_to_end_latency": null,
@@ -119,14 +119,14 @@
           "vn_buf"
         ],
         "launches": 6,
-        "observation": "Padded token buffers and per-chunk matrices coexist as Python references until the wrapper returns.",
-        "safe_experiment": "Release consumed scratch tensors after their final same-stream consumer; measure peak allocated memory and verify stream-safe reuse."
+        "observation": "The optimized wrapper releases scratch references after final same-stream consumers; baseline entry point retains references to return.",
+        "safe_experiment": "Compare measured peak allocated/reserved memory and official-reference correctness on CUDA; static live-byte estimates do not establish allocator savings."
       }
     },
     "model_config_estimates": {
       "gdn_prefill_benchmark_estimates": [
         {
-          "accounting_note": "Explicit tensor sizes only; excludes input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+          "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
           "all_live_tensor_bytes_before_return": 177733632,
           "allocation_bytes": {
             "A_buf": 16777216,
@@ -143,8 +143,11 @@
             "vn_buf": 16777216,
             "w_buf": 16777216
           },
+          "baseline_peak_live_tensor_bytes_estimate": 177733632,
           "chunk": 64,
           "chunks": 64,
+          "estimated_peak_live_tensor_reduction_bytes": 58982400,
+          "estimated_peak_live_tensor_reduction_percent": 33.1858407079646,
           "input_shape": {
             "batch": 1,
             "dtype": "bf16",
@@ -152,13 +155,22 @@
             "heads": 16,
             "sequence": 4096
           },
+          "optimized_end_live_tensor_bytes": 17825792,
+          "optimized_live_bytes_by_phase": {
+            "forward_h": 118751232,
+            "forward_o": 101974016,
+            "prep_and_kkt": 67633152,
+            "solve": 76021760,
+            "uw": 92798976
+          },
+          "optimized_peak_live_tensor_bytes_estimate": 118751232,
           "padded_sequence": 4096,
           "padding_tokens": 0,
           "returned_output_bytes": 17825792,
           "scratch_bytes": 159907840
         },
         {
-          "accounting_note": "Explicit tensor sizes only; excludes input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+          "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
           "all_live_tensor_bytes_before_return": 357564416,
           "allocation_bytes": {
             "A_buf": 33554432,
@@ -175,8 +187,11 @@
             "vn_buf": 33554432,
             "w_buf": 33554432
           },
+          "baseline_peak_live_tensor_bytes_estimate": 357564416,
           "chunk": 64,
           "chunks": 32,
+          "estimated_peak_live_tensor_reduction_bytes": 117964800,
+          "estimated_peak_live_tensor_reduction_percent": 32.99120234604106,
           "input_shape": {
             "batch": 4,
             "dtype": "bf16",
@@ -184,13 +199,22 @@
             "heads": 16,
             "sequence": 2048
           },
+          "optimized_end_live_tensor_bytes": 37748736,
+          "optimized_live_bytes_by_phase": {
+            "forward_h": 239599616,
+            "forward_o": 206045184,
+            "prep_and_kkt": 135266304,
+            "solve": 152043520,
+            "uw": 185597952
+          },
+          "optimized_peak_live_tensor_bytes_estimate": 239599616,
           "padded_sequence": 2048,
           "padding_tokens": 0,
           "returned_output_bytes": 37748736,
           "scratch_bytes": 319815680
         },
         {
-          "accounting_note": "Explicit tensor sizes only; excludes input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+          "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
           "all_live_tensor_bytes_before_return": 707788800,
           "allocation_bytes": {
             "A_buf": 67108864,
@@ -207,8 +231,11 @@
             "vn_buf": 67108864,
             "w_buf": 67108864
           },
+          "baseline_peak_live_tensor_bytes_estimate": 707788800,
           "chunk": 64,
           "chunks": 256,
+          "estimated_peak_live_tensor_reduction_bytes": 235929600,
+          "estimated_peak_live_tensor_reduction_percent": 33.333333333333336,
           "input_shape": {
             "batch": 1,
             "dtype": "bf16",
@@ -216,6 +243,15 @@
             "heads": 16,
             "sequence": 16384
           },
+          "optimized_end_live_tensor_bytes": 68157440,
+          "optimized_live_bytes_by_phase": {
+            "forward_h": 471859200,
+            "forward_o": 404750336,
+            "prep_and_kkt": 270532608,
+            "solve": 304087040,
+            "uw": 371195904
+          },
+          "optimized_peak_live_tensor_bytes_estimate": 471859200,
           "padded_sequence": 16384,
           "padding_tokens": 0,
           "returned_output_bytes": 68157440,

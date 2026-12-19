@@ -340,14 +340,15 @@ def _chunk_fwd_o_kernel(
     tl.store(O_out + out_offs, o_i.to(O_out.dtype.element_ty), mask=t_mask[:, None])
 
 
-def gdn_prefill(
+def _gdn_prefill_impl(
     qkv: torch.Tensor,
     a: torch.Tensor,
     b: torch.Tensor,
     A_log: torch.Tensor,
     dt_bias: torch.Tensor,
+    release_scratch: bool,
 ):
-    """Fused chunkwise gdn_prefill -> (o [B,T,H,D] bf16, state [B,H,D,D] fp32)."""
+    """Run the chunkwise prefill with optional early release of consumed scratch."""
     B, T, _ = qkv.shape
     H = A_log.numel()
     D = qkv.shape[-1] // (3 * H)
@@ -383,6 +384,8 @@ def gdn_prefill(
         A_buf, Tinv_buf, n_chunks, CHUNK=CHUNK,
         num_warps=4,
     )
+    if release_scratch:
+        del A_buf
 
     u_buf = torch.empty((B, H, T_pad, D), device=dev, dtype=dt)
     w_buf = torch.empty((B, H, T_pad, D), device=dev, dtype=dt)
@@ -391,6 +394,8 @@ def gdn_prefill(
         T_pad, n_chunks, D=D, CHUNK=CHUNK,
         num_warps=4,
     )
+    if release_scratch:
+        del Tinv_buf, v_buf, beta_buf
 
     BLOCK_V = 32
     h_buf = torch.empty((B, H, n_chunks, D, D), device=dev, dtype=dt)
@@ -401,6 +406,8 @@ def gdn_prefill(
         T_pad, n_chunks, D=D, CHUNK=CHUNK, BLOCK_V=BLOCK_V,
         num_warps=4, num_stages=1,
     )
+    if release_scratch:
+        del u_buf, w_buf
 
     o = torch.empty((B, T, H, D), device=dev, dtype=dt)
     _chunk_fwd_o_kernel[(n_chunks, B * H, D // BLOCK_V)](
@@ -408,4 +415,28 @@ def gdn_prefill(
         T, T_pad, H, n_chunks, D=D, CHUNK=CHUNK, BLOCK_V=BLOCK_V,
         num_warps=4, num_stages=2,
     )
+    if release_scratch:
+        del q_buf, k_buf, gc_buf, h_buf, vn_buf
     return o, state
+
+
+def gdn_prefill_baseline(
+    qkv: torch.Tensor,
+    a: torch.Tensor,
+    b: torch.Tensor,
+    A_log: torch.Tensor,
+    dt_bias: torch.Tensor,
+):
+    """Baseline lifetime variant retained for correctness and memory A/B comparisons."""
+    return _gdn_prefill_impl(qkv, a, b, A_log, dt_bias, release_scratch=False)
+
+
+def gdn_prefill(
+    qkv: torch.Tensor,
+    a: torch.Tensor,
+    b: torch.Tensor,
+    A_log: torch.Tensor,
+    dt_bias: torch.Tensor,
+):
+    """Run chunkwise GDN prefill and release consumed scratch references early."""
+    return _gdn_prefill_impl(qkv, a, b, A_log, dt_bias, release_scratch=True)

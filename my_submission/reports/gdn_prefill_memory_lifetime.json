@@ -1,0 +1,81 @@
+{
+  "baseline_implementation": "gdn_prefill_baseline (same kernels/math, original scratch references retained)",
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton.",
+    "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+  ],
+  "correctness": {},
+  "environment": {
+    "blockers": [
+      "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+      "Triton is not installed; custom kernel imports and execution require Triton.",
+      "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+    ],
+    "cuda": {
+      "available": false,
+      "device_count": 0,
+      "devices": [],
+      "error": null
+    },
+    "dependencies": {
+      "huggingface_hub": {
+        "available": true,
+        "version": "0.35.3"
+      },
+      "safetensors": {
+        "available": true,
+        "version": "0.6.2"
+      },
+      "torch": {
+        "available": true,
+        "version": "2.7.0"
+      },
+      "triton": {
+        "available": false,
+        "version": null
+      }
+    },
+    "generated_at_utc": "2026-12-19T19:58:44.853407+00:00",
+    "gpu": null,
+    "model_weights": {
+      "available": false,
+      "config_present": true,
+      "error": "Expected config.json and all referenced safetensors shards.",
+      "missing_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ],
+      "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
+      "safetensors_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ]
+    },
+    "python": {
+      "implementation": "CPython",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "version": "3.13.1"
+    },
+    "pytorch": {
+      "cuda_build": null,
+      "version": "2.7.0+cpu"
+    },
+    "schema_version": 1,
+    "status": "BLOCKED",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton": {
+      "available": false,
+      "version": null
+    }
+  },
+  "generated_at_utc": "2026-12-19T19:58:44.878549+00:00",
+  "gpu_execution_status": "PENDING",
+  "measurements": [],
+  "memory_method": "Warm each implementation, synchronize, release warm-up outputs, empty allocator cache, reset peak stats, then measure allocated/reserved peaks with inputs held live.",
+  "optimized_implementation": "gdn_prefill (same kernels/math, consumed scratch references released)",
+  "quick": false,
+  "reason": "A CUDA/Triton runtime and complete model weights are required for A/B measurement.",
+  "schema_version": 1,
+  "status": "PENDING",
+  "timing_method": "Official interleaved CUDA-event helper; baseline and optimized implementations share input tensors."
+}

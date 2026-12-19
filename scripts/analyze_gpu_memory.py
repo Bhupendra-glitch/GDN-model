@@ -57,6 +57,20 @@ def estimate_gdn_prefill_memory(batch, sequence, heads, head_dim, dtype="bf16", 
         "o_output": output_elements * element_bytes,
     }
     scratch_keys = tuple(key for key in allocations if key not in ("state_output", "o_output"))
+    live_phases = {
+        "prep_and_kkt": ("q_buf", "k_buf", "v_buf", "gc_buf", "beta_buf", "A_buf"),
+        "solve": ("q_buf", "k_buf", "v_buf", "gc_buf", "beta_buf", "A_buf", "Tinv_buf"),
+        "uw": ("q_buf", "k_buf", "v_buf", "gc_buf", "beta_buf", "Tinv_buf", "u_buf", "w_buf"),
+        "forward_h": ("q_buf", "k_buf", "gc_buf", "u_buf", "w_buf", "h_buf", "vn_buf", "state_output"),
+        "forward_o": ("q_buf", "k_buf", "gc_buf", "h_buf", "vn_buf", "state_output", "o_output"),
+    }
+    phase_live_bytes = {
+        phase: sum(allocations[name] for name in names)
+        for phase, names in live_phases.items()
+    }
+    optimized_peak = max(phase_live_bytes.values())
+    baseline_peak = sum(allocations.values())
+    output_bytes = allocations["state_output"] + allocations["o_output"]
     return {
         "input_shape": {
             "batch": batch,
@@ -71,10 +85,20 @@ def estimate_gdn_prefill_memory(batch, sequence, heads, head_dim, dtype="bf16", 
         "padding_tokens": padded_sequence - sequence,
         "allocation_bytes": allocations,
         "scratch_bytes": sum(allocations[key] for key in scratch_keys),
-        "returned_output_bytes": allocations["state_output"] + allocations["o_output"],
-        "all_live_tensor_bytes_before_return": sum(allocations.values()),
+        "returned_output_bytes": output_bytes,
+        "all_live_tensor_bytes_before_return": baseline_peak,
+        "baseline_peak_live_tensor_bytes_estimate": baseline_peak,
+        "optimized_peak_live_tensor_bytes_estimate": optimized_peak,
+        "optimized_end_live_tensor_bytes": output_bytes,
+        "estimated_peak_live_tensor_reduction_bytes": baseline_peak - optimized_peak,
+        "estimated_peak_live_tensor_reduction_percent": (
+            100.0 * (baseline_peak - optimized_peak) / baseline_peak if baseline_peak else 0.0
+        ),
+        "optimized_live_bytes_by_phase": phase_live_bytes,
         "accounting_note": (
-            "Explicit tensor sizes only; excludes input tensors, allocator fragmentation, "
+            "The baseline peak assumes all local scratch references remain alive through forward-O. "
+            "The optimized estimate follows the explicit release points, assumes same-stream allocator "
+            "reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, "
             "workspace/compiler allocations, and actual read/write traffic."
         ),
     }
@@ -85,8 +109,8 @@ def static_kernel_memory_notes():
         "gdn_prefill": {
             "launches": 6,
             "largest_shape_dependent_buffers": ["h_buf", "A_buf", "Tinv_buf", "q_buf", "k_buf", "v_buf", "u_buf", "w_buf", "vn_buf"],
-            "observation": "Padded token buffers and per-chunk matrices coexist as Python references until the wrapper returns.",
-            "safe_experiment": "Release consumed scratch tensors after their final same-stream consumer; measure peak allocated memory and verify stream-safe reuse.",
+            "observation": "The optimized wrapper releases scratch references after final same-stream consumers; baseline entry point retains references to return.",
+            "safe_experiment": "Compare measured peak allocated/reserved memory and official-reference correctness on CUDA; static live-byte estimates do not establish allocator savings.",
         },
         "gdn_decode": {
             "launches": 1,

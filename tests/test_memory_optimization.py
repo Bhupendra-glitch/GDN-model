@@ -28,8 +28,16 @@ class GpuMemoryAnalysisTests(unittest.TestCase):
         self.assertEqual(report["allocation_bytes"]["A_buf"], 196608)
         self.assertEqual(report["allocation_bytes"]["Tinv_buf"], 98304)
         self.assertEqual(
-            report["all_live_tensor_bytes_before_return"],
+            report["baseline_peak_live_tensor_bytes_estimate"],
             sum(report["allocation_bytes"].values()),
+        )
+        self.assertEqual(
+            report["all_live_tensor_bytes_before_return"],
+            report["baseline_peak_live_tensor_bytes_estimate"],
+        )
+        self.assertLess(
+            report["optimized_peak_live_tensor_bytes_estimate"],
+            report["baseline_peak_live_tensor_bytes_estimate"],
         )
 
     def test_memory_estimate_respects_exact_chunk_and_fp32_width(self):
