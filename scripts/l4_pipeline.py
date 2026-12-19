@@ -20,6 +20,11 @@ def timestamp_utc():
     return datetime.now(timezone.utc).isoformat()
 
 
+def raise_for_command_failure(mode, returncode):
+    if returncode != 0:
+        raise RuntimeError(f"Modal {mode} command failed with exit code {returncode}")
+
+
 def write_json_report(path, report):
     """Write JSON atomically, creating the parent directory when necessary."""
     path = os.path.abspath(path)

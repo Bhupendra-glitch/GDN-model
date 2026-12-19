@@ -5,7 +5,7 @@
     "Required Qwen3.5-0.8B model configuration/weights are unavailable."
   ],
   "environment_status": "BLOCKED",
-  "generated_at_utc": "2026-12-19T19:04:27.051284+00:00",
+  "generated_at_utc": "2026-12-19T19:13:48.390360+00:00",
   "gpu": null,
   "kernels": {},
   "method": "gdnbench.kernel_bench.time_shape with official interleaved CUDA-event timing",

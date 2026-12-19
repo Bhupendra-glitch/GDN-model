@@ -8,6 +8,7 @@ from scripts.l4_pipeline import (
     build_pending_benchmark_report,
     build_validation_report,
     readiness_blockers,
+    raise_for_command_failure,
     write_json_report,
     _case_result,
 )
@@ -73,6 +74,11 @@ class L4PipelineReportTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertIn("intentional test failure", result["error"])
         self.assertIn("Traceback", result["traceback"])
+
+    def test_modal_nonzero_exit_is_propagated(self):
+        raise_for_command_failure("validate", 0)
+        with self.assertRaisesRegex(RuntimeError, "validate.*exit code 2"):
+            raise_for_command_failure("validate", 2)
 
 
 if __name__ == "__main__":

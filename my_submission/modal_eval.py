@@ -18,6 +18,11 @@ import sys
 import modal
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
+from scripts.l4_pipeline import raise_for_command_failure
+
 MODEL_DIR = "/hf_cache/qwen35-0.8b"
 
 app = modal.App("gdn-kernel-challenge")
@@ -199,3 +204,4 @@ def main(
             json.dump(res["report"], f, indent=2)
             f.write("\n")
         print(f"Saved Modal L4 report to {out_file}")
+    raise_for_command_failure(mode, res.get("returncode", 0))
