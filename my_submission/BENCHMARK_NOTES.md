@@ -4,6 +4,8 @@
 - **Local Dev GPU**: NVIDIA GeForce RTX 3050 A Laptop GPU (4 GB VRAM), PyTorch 2.7.1+cu128, Triton 3.3.1
 - **Target Scoring GPU**: NVIDIA L4 (24 GB VRAM) via Modal (`my_submission/modal_eval.py`)
 
+The local numbers below are previously recorded RTX 3050 results and were not re-run in this validation pass. The current host sees the RTX 3050 through NVIDIA-SMI, but its active PyTorch is `2.7.0+cpu` and Triton is unavailable; these historical measurements are not L4 results.
+
 ---
 
 ## Phase 1: Baseline Metrics

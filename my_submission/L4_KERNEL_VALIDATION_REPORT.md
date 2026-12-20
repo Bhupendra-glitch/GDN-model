@@ -10,16 +10,17 @@
 |---|---|
 | Python | 3.13.1 |
 | PyTorch | 2.7.0+cpu; CUDA build unavailable |
-| CUDA / GPU | CUDA unavailable; no NVIDIA GPU detected |
+| Driver-visible GPU | NVIDIA GeForce RTX 3050 A Laptop GPU, 4094 MiB; driver 592.82; not an L4 |
+| CUDA toolkit | `nvcc` not found; PyTorch CUDA runtime unavailable |
 | Triton | Not installed |
 | safetensors / huggingface_hub | Installed |
-| Model files | `config.json` exists in the local cache, but the referenced safetensors shard is missing |
-| Kernel correctness | 0 cases run; pending CUDA/Triton/model prerequisites |
+| Model files | Config and indexed shard present; all 488 tensors read successfully on CPU |
+| Kernel correctness | 0 cases run; blocked on CUDA-enabled PyTorch and Triton |
 | Kernel performance | No measurements collected |
 
 ## Implementation and local test status
 
-The preflight, validation, and benchmark entry points are implemented. The latest local runs refreshed their JSON reports: preflight is `BLOCKED`, kernel validation and benchmarking are `PENDING`, and no GPU cases or measurements were collected. `python -m unittest discover -s tests -v` ran **42 tests: 41 passed, 1 GPU-only test skipped**. These CPU/mock tests do not establish GPU validation.
+The missing 1.75 GB checkpoint shard was downloaded and all 488 safetensors tensors were successfully read with CPU PyTorch. The latest preflight is `BLOCKED`; kernel validation and benchmarking are `PENDING`, with zero GPU cases and no measurements. `python -m unittest discover -s tests -v` ran **45 tests: 44 passed, 1 GPU-only test skipped**. These CPU/mock tests do not establish GPU validation.
 
 Modal `preflight`, `validate`, and `benchmark` modes are wired to their respective scripts and save returned reports under `my_submission/reports/`. Non-zero script exit codes now propagate from the Modal entrypoint after the report is saved. The modes were verified by inspection; **no Modal job was launched**.
 
@@ -65,7 +66,7 @@ export GDN_MODEL_PATH="$HOME/models/qwen35-0.8b"
 python scripts/l4_preflight.py
 ```
 
-Only continue when preflight says `READY` and identifies the intended GPU. The Windows CPU-only environment cannot validate Triton.
+Only continue when preflight says `READY` and identifies the intended GPU. This Windows host detects an RTX 3050 but has CPU-only PyTorch, no `nvcc`, and no Triton; it cannot validate the target L4.
 
 For Modal, install the CLI with `python -m pip install modal`, authenticate using `modal setup`, then use the commands above only after authorizing a GPU job. Neither installation guidance nor the image specification means a Modal run has occurred.
 

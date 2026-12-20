@@ -2,7 +2,7 @@
 
 ## Status
 
-**GPU profiling and tuning: PENDING.** The current host has CPU-only PyTorch, no CUDA device, no Triton installation, and an incomplete local model checkpoint. The generated JSON reports record the detected blockers; no latency, speedup, throughput, memory, or L4 result has been fabricated.
+**GPU profiling and tuning: PENDING.** NVIDIA-SMI detects an RTX 3050 A Laptop GPU, but the current host has CPU-only PyTorch, no `nvcc`, no Triton installation, and no L4. The model checkpoint is complete and all 488 tensors were read on CPU. The generated JSON reports record the blockers; no latency, speedup, throughput, memory, or L4 result has been fabricated.
 
 - Profiling report: [kernel_profile.json](reports/kernel_profile.json)
 - Auto-tuning report: [kernel_autotune.json](reports/kernel_autotune.json)
@@ -17,7 +17,7 @@ The tuning command applies temporary launch-parameter overrides around unchanged
 
 ## Local test status
 
-`python -m unittest discover -s tests -v` ran **42 tests: 41 passed, 1 GPU-only test skipped**. CPU-compatible cases cover candidate enumeration, launch-grid adjustment, override forwarding, correctness-gated recommendations, pending JSON reports, report-directory creation, and error tracebacks. These tests exercise profiling infrastructure only; they are not CUDA kernel validation.
+`python -m unittest discover -s tests -v` ran **45 tests: 44 passed, 1 GPU-only test skipped**. CPU-compatible cases cover candidate enumeration, launch-grid adjustment, override forwarding, correctness-gated recommendations, pending JSON reports, report-directory creation, and error tracebacks. These tests exercise profiling infrastructure only; they are not CUDA kernel validation.
 
 ## Commands
 

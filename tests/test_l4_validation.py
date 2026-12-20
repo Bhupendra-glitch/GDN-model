@@ -1,10 +1,13 @@
 import json
 import os
+import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts.l4_pipeline import (
+    _cuda_toolkit_info,
+    _nvidia_smi_info,
     build_pending_benchmark_report,
     build_validation_report,
     inspect_model_directory,
@@ -56,6 +59,52 @@ class L4PipelineReportTests(unittest.TestCase):
     def test_missing_triton_is_a_preflight_blocker(self):
         blockers = readiness_blockers(self._environment(triton=False))
         self.assertTrue(any("Triton is not installed" in blocker for blocker in blockers))
+
+    @patch("scripts.l4_pipeline.subprocess.run")
+    @patch("scripts.l4_pipeline.shutil.which", return_value="nvidia-smi")
+    def test_driver_visible_gpu_is_reported_without_cuda_runtime(self, _which, run):
+        run.return_value = Mock(
+            stdout="0, NVIDIA GeForce RTX 3050 Laptop GPU, 4094, 592.82\n"
+        )
+
+        result = _nvidia_smi_info()
+
+        self.assertTrue(result["available"])
+        self.assertEqual(
+            result["devices"],
+            [
+                {
+                    "index": 0,
+                    "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+                    "total_vram_mib": 4094,
+                    "driver_version": "592.82",
+                }
+            ],
+        )
+        self.assertEqual(
+            run.call_args.args[0][1],
+            "--query-gpu=index,name,memory.total,driver_version",
+        )
+
+    @patch("scripts.l4_pipeline.subprocess.run", side_effect=subprocess.TimeoutExpired("nvidia-smi", 10))
+    @patch("scripts.l4_pipeline.shutil.which", return_value="nvidia-smi")
+    def test_nvidia_smi_failure_is_reported(self, _which, _run):
+        result = _nvidia_smi_info()
+
+        self.assertFalse(result["available"])
+        self.assertEqual(result["devices"], [])
+        self.assertIn("TimeoutExpired", result["error"])
+
+    @patch("scripts.l4_pipeline.subprocess.run")
+    @patch("scripts.l4_pipeline.shutil.which", return_value="nvcc")
+    def test_cuda_toolkit_version_is_distinctly_reported(self, _which, run):
+        run.return_value = Mock(
+            stdout="Cuda compilation tools, release 12.8, V12.8.93\n"
+        )
+
+        result = _cuda_toolkit_info()
+
+        self.assertEqual(result, {"available": True, "version": "12.8", "error": None})
 
     def test_checkpoint_inspection_requires_every_indexed_shard(self):
         with tempfile.TemporaryDirectory() as directory:

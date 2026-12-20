@@ -34,9 +34,9 @@ This estimate sums explicitly allocated tensors according to assumed live phases
 
 The benchmark runs official `gdn_prefill` reference checks on evaluator check and benchmark shapes, compares baseline and optimized outputs/states, then measures warmed peak allocated/reserved bytes and interleaved CUDA-event latency. Failed correctness gates prevent measurement.
 
-On this host, PyTorch is CPU-only, CUDA and Triton are unavailable, and the required model weight shard is missing. Accordingly the A/B report is `PENDING` with no measurements. GPU tests are skipped in this environment.
+On this host, NVIDIA-SMI detects an RTX 3050 A Laptop GPU, but PyTorch is CPU-only, `nvcc` and Triton are unavailable, and no L4 is present. The missing checkpoint shard is downloaded and all 488 tensors were read on CPU. Accordingly the A/B report is `PENDING` with no GPU measurements. GPU tests are skipped in this environment.
 
-The latest `python -m unittest discover -s tests -v` run executed **42 tests: 41 passed, 1 GPU-only test skipped**. `git diff --check` passed. The CPU lifetime tests verify source-level release ordering and pending-report generation; they do not prove CUDA allocator reuse or numerical equivalence.
+The latest `python -m unittest discover -s tests -v` run executed **45 tests: 44 passed, 1 GPU-only test skipped**. `git diff --check` passed. The CPU lifetime tests verify source-level release ordering and pending-report generation; they do not prove CUDA allocator reuse or numerical equivalence.
 
 Run local CPU-compatible tests:
 

@@ -1,20 +1,23 @@
 {
   "blockers": [
     "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
-    "Triton is not installed; custom kernel imports and execution require Triton.",
-    "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+    "Triton is not installed; custom kernel imports and execution require Triton."
   ],
   "environment": {
     "blockers": [
       "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
-      "Triton is not installed; custom kernel imports and execution require Triton.",
-      "Required Qwen3.5-0.8B model configuration/weights are unavailable."
+      "Triton is not installed; custom kernel imports and execution require Triton."
     ],
     "cuda": {
       "available": false,
       "device_count": 0,
       "devices": [],
       "error": null
+    },
+    "cuda_toolkit": {
+      "available": false,
+      "error": "nvcc was not found.",
+      "version": null
     },
     "dependencies": {
       "huggingface_hub": {
@@ -34,19 +37,29 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-19T20:07:10.246301+00:00",
+    "generated_at_utc": "2026-12-20T08:47:11.159542+00:00",
     "gpu": null,
     "model_weights": {
-      "available": false,
+      "available": true,
       "config_present": true,
-      "error": "Expected config.json and all referenced safetensors shards.",
-      "missing_shards": [
-        "model.safetensors-00001-of-00001.safetensors"
-      ],
+      "error": null,
+      "missing_shards": [],
       "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
       "safetensors_shards": [
         "model.safetensors-00001-of-00001.safetensors"
       ]
+    },
+    "nvidia_smi": {
+      "available": true,
+      "devices": [
+        {
+          "driver_version": "592.82",
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+          "total_vram_mib": 4094
+        }
+      ],
+      "error": null
     },
     "python": {
       "implementation": "CPython",
@@ -66,7 +79,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-19T20:07:10.305635+00:00",
+  "generated_at_utc": "2026-12-20T08:47:11.381632+00:00",
   "gpu_measurements": {
     "correctness": {},
     "end_to_end_latency": null,

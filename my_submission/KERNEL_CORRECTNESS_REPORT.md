@@ -6,9 +6,9 @@
 
 The saved preflight report records:
 
-- PyTorch `2.7.0+cpu`; CUDA build unavailable and no NVIDIA GPU detected.
+- PyTorch `2.7.0+cpu`; CUDA build unavailable. NVIDIA-SMI detects an RTX 3050 A Laptop GPU (4094 MiB), not an L4; `nvcc` is unavailable.
 - Triton is not installed.
-- The Qwen3.5-0.8B cache is incomplete: `model.safetensors-00001-of-00001.safetensors` is missing.
+- The missing `model.safetensors-00001-of-00001.safetensors` shard has now been downloaded; all 488 tensors were read successfully on CPU.
 
 Therefore, no real kernel correctness case, L4 performance measurement, or full-weight Backbone E2E case is claimed. Existing validation and profiling reports remain pending and contain no measured GPU results.
 
@@ -28,7 +28,7 @@ Therefore, no real kernel correctness case, L4 performance measurement, or full-
 
 The audit corrected the profiler’s `gated_rmsnorm` metadata to report the normalization dimension rather than the convolution width, and added a regression test. The `gdn_prefill` module header was also corrected from five launches to six. No kernel math, public signatures, evaluator code, or numerical tolerances were changed.
 
-The current CPU-compatible suite ran **42 tests: 41 passed, 1 GPU-only test skipped**. This includes synthetic CPU model/reference and cache tests plus profiling/report infrastructure tests; none substitutes for the official CUDA kernel checks.
+The current CPU-compatible suite ran **45 tests: 44 passed, 1 GPU-only test skipped**. This includes synthetic CPU model/reference and cache tests plus profiling/report infrastructure tests; none substitutes for the official CUDA kernel checks.
 
 Run CPU-compatible tests from the repository root:
 

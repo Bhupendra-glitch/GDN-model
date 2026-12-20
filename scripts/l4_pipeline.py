@@ -1,6 +1,9 @@
 """Shared report and evaluator adapters for the L4 validation commands."""
 import json
 import os
+import re
+import shutil
+import subprocess
 import tempfile
 import traceback
 from datetime import datetime, timezone
@@ -58,6 +61,72 @@ def _package_version(import_name, distribution_name):
     except metadata.PackageNotFoundError:
         version = "installed (version unavailable)"
     return {"available": True, "version": version}
+
+
+def _nvidia_smi_info():
+    """Report driver-visible GPUs independently from the active PyTorch CUDA runtime."""
+    executable = shutil.which("nvidia-smi")
+    if not executable:
+        return {"available": False, "devices": [], "error": "nvidia-smi was not found."}
+    try:
+        result = subprocess.run(
+            [
+                executable,
+                "--query-gpu=index,name,memory.total,driver_version",
+                "--format=csv,noheader,nounits",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        devices = []
+        for line in result.stdout.splitlines():
+            index, name, memory_total, driver_version = (field.strip() for field in line.split(",", 3))
+            devices.append(
+                {
+                    "index": int(index),
+                    "name": name,
+                    "total_vram_mib": int(memory_total),
+                    "driver_version": driver_version,
+                }
+            )
+        return {"available": True, "devices": devices, "error": None}
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        return {
+            "available": False,
+            "devices": [],
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
+def _cuda_toolkit_info():
+    """Report the installed CUDA compiler toolkit separately from driver support."""
+    executable = shutil.which("nvcc")
+    if not executable:
+        return {"available": False, "version": None, "error": "nvcc was not found."}
+    try:
+        result = subprocess.run(
+            [executable, "--version"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        match = re.search(r"\brelease\s+([^,\s]+)", result.stdout)
+        if not match:
+            return {
+                "available": True,
+                "version": None,
+                "error": "Could not parse the CUDA toolkit version from nvcc output.",
+            }
+        return {"available": True, "version": match.group(1), "error": None}
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {
+            "available": False,
+            "version": None,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
 
 
 def _resolve_model_path(repo_root):
@@ -176,6 +245,8 @@ def collect_environment(repo_root=ROOT):
         dependencies["torch"]["available"] = False
 
     model = inspect_model_weights(repo_root)
+    nvidia_smi = _nvidia_smi_info()
+    cuda_toolkit = _cuda_toolkit_info()
     blockers = []
     if not dependencies["torch"]["available"]:
         blockers.append("PyTorch is not installed or could not be imported.")
@@ -201,7 +272,9 @@ def collect_environment(repo_root=ROOT):
         "pytorch": {"version": torch_version, "cuda_build": cuda_build},
         "triton": dependencies["triton"],
         "cuda": cuda,
+        "cuda_toolkit": cuda_toolkit,
         "gpu": cuda["devices"][0] if cuda["devices"] else None,
+        "nvidia_smi": nvidia_smi,
         "dependencies": dependencies,
         "model_weights": model,
         "blockers": blockers,

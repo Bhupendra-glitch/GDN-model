@@ -4,7 +4,7 @@
 
 Reviewed all five files in `my_submission/kernels/`, the submission wrappers, `CustomGDNModel`, official reference and evaluator kernel checks/tolerances, benchmark shapes, cache/model flow, current profiling/autotuning helpers, tests, and saved machine-readable reports.
 
-This is a static code audit plus CPU-side tests. It is **not** evidence that the Triton kernels compile, run correctly, or perform well on an L4. The current environment report records CPU-only PyTorch, unavailable CUDA/Triton, and a missing model weight shard. No Modal job or GPU measurement was performed.
+This is a static code audit plus CPU-side tests. It is **not** evidence that the Triton kernels compile, run correctly, or perform well on an L4. NVIDIA-SMI detects an RTX 3050 A Laptop GPU, but PyTorch is CPU-only, `nvcc` and Triton are unavailable, and no L4 is present. The missing model shard has been downloaded and all 488 tensors were read on CPU. No Modal job or GPU measurement was performed.
 
 ## Findings
 
@@ -40,7 +40,7 @@ No launch-parameter or arithmetic changes were made to production kernels: there
 
 ## Local verification
 
-`python -m unittest discover -s tests -v` ran **42 tests: 41 passed, 1 GPU-only test skipped**. `git diff --check` passed. These checks cover CPU/mock infrastructure, the profiler metadata regression, and checkpoint completeness; they do not compile or execute Triton kernels.
+`python -m unittest discover -s tests -v` ran **45 tests: 44 passed, 1 GPU-only test skipped**. `git diff --check` passed. These checks cover CPU/mock infrastructure, the profiler metadata regression, and checkpoint completeness; they do not compile or execute Triton kernels.
 
 ## Priorities
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-**GPU measurements and optimization experiments: PENDING.** This machine has CPU-only PyTorch, no CUDA device, no Triton installation, and an incomplete model checkpoint. No L4 jobs were launched. The static byte estimates below come from the local `config.json` dimensions and source-level tensor shapes; they are not observed peak VRAM or memory-traffic measurements.
+**GPU measurements and optimization experiments: PENDING.** NVIDIA-SMI detects an RTX 3050 A Laptop GPU, but this machine has CPU-only PyTorch, no `nvcc`, no Triton installation, and no L4. The model checkpoint is now complete and all 488 tensors were read on CPU. No L4 jobs were launched. The static byte estimates below come from the local `config.json` dimensions and source-level tensor shapes; they are not observed peak VRAM or memory-traffic measurements.
 
 Machine-readable analysis: [gpu_memory_analysis.json](reports/gpu_memory_analysis.json). The report-only GDN candidate experiment status is in [gdn_memory_optimization.json](reports/gdn_memory_optimization.json).
 
@@ -12,7 +12,7 @@ Machine-readable analysis: [gpu_memory_analysis.json](reports/gpu_memory_analysi
 
 The current prefill wrapper makes six launches: prep, KKT, triangular solve, UW, forward-H, and forward-O. It allocates padded Q/K/V/U/W/VN buffers, fp32 gate buffers, per-chunk A and inverse matrices, H states, final SSM state, and output. These tensor references coexist until the function returns, including scratch whose final consumer has already run.
 
-The model configuration is available locally (`H=16`, `D=128`), even though its weight shard is missing. For the official bf16 prefill benchmark shapes, the analyzer reports:
+The model configuration is available locally (`H=16`, `D=128`). For the official bf16 prefill benchmark shapes, the analyzer reports:
 
 | Shape (B x T) | Explicit scratch bytes | Returned state + output bytes | All live tensor bytes before return |
 |---|---:|---:|---:|

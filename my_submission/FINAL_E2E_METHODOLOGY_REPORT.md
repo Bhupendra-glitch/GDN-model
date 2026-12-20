@@ -2,7 +2,7 @@
 
 ## Status
 
-**Blocked before evaluation.** The requested command did not import the submission, so no correctness batches or timing scenarios ran. There are no valid final E2E measurements to report.
+**Blocked before evaluation.** The requested command did not import the submission, so no correctness batches or timing scenarios ran. The checkpoint is now complete and its 488 tensors were read on CPU; there are still no valid final E2E measurements to report.
 
 Command attempted:
 
@@ -16,7 +16,7 @@ The attempt stopped in `my_submission/kernels/gated_rmsnorm.py` while importing 
 ModuleNotFoundError: No module named 'triton'
 ```
 
-The local environment also reports PyTorch `2.7.0+cpu`, `torch.cuda.is_available() == False`, no CUDA build, and no Triton installation. A CUDA-capable environment with a compatible Triton installation is required before retrying. No Modal job was launched.
+The local environment also reports PyTorch `2.7.0+cpu`, `torch.cuda.is_available() == False`, no `nvcc`, and no Triton installation. NVIDIA-SMI detects an RTX 3050 A Laptop GPU, not an L4. A CUDA-capable environment with compatible Triton on the target GPU is required before retrying. No Modal job was launched.
 
 ## Evaluator Coverage
 
@@ -58,7 +58,7 @@ When run in the required CUDA/Triton environment, the evaluator:
 | Geometric-mean speedup | Not measured |
 | Evaluator JSON report | Not generated |
 
-The current standalone runner `python scripts/validate_backbone_e2e.py` was also invoked. It wrote `reports/backbone_e2e_correctness.json` with status `PENDING`, `batches_expected=14`, and `batches_tested=0`; this is an honest blocker report, not a completed correctness result. The official `evaluate.py` E2E timing path was not run in this pass because preflight still detects missing CUDA/Triton and model weights. The latest CPU suite ran **42 tests: 41 passed, 1 GPU-only test skipped**.
+The current standalone runner `python scripts/validate_backbone_e2e.py` was invoked. It wrote `reports/backbone_e2e_correctness.json` with status `PENDING`, `batches_expected=14`, and `batches_tested=0`; this is an honest blocker report, not a completed correctness result. The official `evaluate.py` E2E timing path was not run because preflight still detects missing CUDA/Triton. The latest CPU suite ran **45 tests: 44 passed, 1 GPU-only test skipped**.
 
 ## Retry
 
