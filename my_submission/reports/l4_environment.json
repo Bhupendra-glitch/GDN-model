@@ -37,14 +37,14 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-20T15:32:25.612944+00:00",
+  "generated_at_utc": "2026-12-20T16:21:19.810658+00:00",
   "gpu": null,
   "model_weights": {
     "available": true,
     "config_present": true,
     "error": null,
     "missing_shards": [],
-    "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
+    "path": "[local model cache]",
     "safetensors_shards": [
       "model.safetensors-00001-of-00001.safetensors"
     ]

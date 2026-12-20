@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-20T16:19:34.239878+00:00",
+  "status": "BLOCKED",
+  "custom_gpu_execution": "NOT_RUN",
+  "official_dev_e2e": {
+    "test_batches_expected": 14,
+    "test_batches_run": 0,
+    "top1_agreement": null,
+    "mean_kl": null,
+    "cache_correctness": "PENDING",
+    "reason": "CUDA and Triton are unavailable."
+  },
+  "cpu_mock_runner_tests": {
+    "status": "PASS",
+    "tests_run": 7,
+    "passed": 7,
+    "failed": 0,
+    "scope": "CPU-only mocks of the validator, cache audits, cache resets, recurrent updates, and official thresholds; not the production model or GPU kernels.",
+    "command": "python -m unittest discover -s tests -p test_backbone_e2e.py -v",
+    "execution_log": "e2e_stress_test_execution.log"
+  },
+  "stress_matrix": {
+    "status": "NOT_RUN",
+    "batch_domain": {
+      "minimum": 1,
+      "maximum": 64,
+      "boundary_batches": [
+        1,
+        2,
+        8,
+        32,
+        64
+      ]
+    },
+    "prompt_length_domain": {
+      "minimum": 1,
+      "maximum": 4096,
+      "boundary_lengths": [
+        1,
+        2,
+        3,
+        63,
+        64,
+        65,
+        511,
+        512,
+        513,
+        2048,
+        4095,
+        4096
+      ]
+    },
+    "decode_step_boundaries": [
+      1,
+      32,
+      128,
+      255,
+      256
+    ],
+    "required_behaviors": [
+      "multiple consecutive prefill/decode cycles",
+      "cache replacement and reset",
+      "partial GDN chunk and convolution boundary lengths",
+      "batch-size changes between requests",
+      "finite logits and recurrent/cache state",
+      "input immutability",
+      "no stale or uninitialized attention KV capacity"
+    ],
+    "gpu_cases_executed": 0
+  },
+  "blockers": [
+    "The actual L4 GPU execution path is blocked because CUDA and Triton are unavailable.",
+    "The official evaluator cannot import submission kernels: ModuleNotFoundError: No module named 'triton'.",
+    "The hidden evaluation dataset is unavailable."
+  ]
+}

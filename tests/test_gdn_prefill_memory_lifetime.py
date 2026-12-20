@@ -113,6 +113,40 @@ class GdnPrefillScratchLifetimeTests(unittest.TestCase):
             max(estimate["optimized_live_bytes_by_phase"].values()),
         )
 
+    def test_padded_qk_rows_are_zeroed_before_chunk_wide_reads(self):
+        prep = _function_node(self.module_ast, "_gdn_prefill_prep_kernel")
+        stores = {}
+        zero_masked_outputs = set()
+
+        for node in ast.walk(prep):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                if node.func.attr == "store" and node.args:
+                    destination = node.args[0]
+                    if (
+                        isinstance(destination, ast.BinOp)
+                        and isinstance(destination.left, ast.Name)
+                    ):
+                        stores[destination.left.id] = node
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in ("q_hat", "k_hat")
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Attribute)
+                and node.value.func.attr == "where"
+                and len(node.value.args) == 3
+                and isinstance(node.value.args[0], ast.Name)
+                and node.value.args[0].id == "mask_2d"
+                and ast.literal_eval(node.value.args[2]) == 0.0
+            ):
+                zero_masked_outputs.add(node.targets[0].id)
+
+        self.assertEqual(zero_masked_outputs, {"q_hat", "k_hat"})
+        for output in ("Q_out", "K_out"):
+            self.assertIn(output, stores)
+            self.assertNotIn("mask", {keyword.arg for keyword in stores[output].keywords})
+
     def test_blocked_environment_report_is_explicitly_pending(self):
         report = build_pending_report(
             {"status": "BLOCKED", "blockers": ["CUDA unavailable", "Triton unavailable"]}

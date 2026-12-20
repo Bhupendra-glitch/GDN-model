@@ -44,14 +44,14 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-20T11:18:26.077384+00:00",
+    "generated_at_utc": "2026-12-20T16:19:34.126215+00:00",
     "gpu": null,
     "model_weights": {
       "available": true,
       "config_present": true,
       "error": null,
       "missing_shards": [],
-      "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
+      "path": "[local model cache]",
       "safetensors_shards": [
         "model.safetensors-00001-of-00001.safetensors"
       ]
@@ -60,6 +60,7 @@
       "available": true,
       "devices": [
         {
+          "compute_capability": "8.9",
           "driver_version": "592.82",
           "index": 0,
           "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
@@ -86,7 +87,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-20T11:18:26.132427+00:00",
+  "generated_at_utc": "2026-12-20T16:19:34.219755+00:00",
   "gpu_execution_status": "PENDING",
   "measurements": [],
   "memory_method": "Warm each implementation, synchronize, release warm-up outputs, empty allocator cache, reset peak stats, then measure allocated/reserved peaks with inputs held live.",

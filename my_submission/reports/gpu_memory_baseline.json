@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-20T16:19:34.239878+00:00",
+  "status": "BLOCKED",
+  "implementation": "Reference/baseline GDN prefill lifetime",
+  "target_gpu": "NVIDIA L4 (24 GB)",
+  "environment": {
+    "detected_gpu": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "compute_capability": "8.9",
+    "vram_mib": 4094,
+    "driver_version": "592.82",
+    "pytorch": "2.7.0+cpu",
+    "cuda_available": false,
+    "triton_available": false,
+    "nvcc_available": false,
+    "l4_detected": false
+  },
+  "measurement_method": "Warm implementation, synchronize, retain inputs, reset CUDA peak stats, measure allocated/reserved memory before/after and peak during the call.",
+  "measurements": [],
+  "workload_matrix": {
+    "prefill_batch_sizes": [
+      1,
+      8,
+      64
+    ],
+    "prefill_sequence_lengths": [
+      512,
+      4096
+    ],
+    "decode_batch_sizes": [
+      1,
+      8,
+      64
+    ],
+    "decode_steps": 32,
+    "components": [
+      "gdn_prefill",
+      "gdn_decode recurrent state",
+      "conv1d_prefill",
+      "conv1d_decode cache",
+      "gated_rmsnorm",
+      "full backbone"
+    ],
+    "status": "NOT_RUN"
+  },
+  "fields_not_measured": {
+    "allocated_before_mb": null,
+    "allocated_after_mb": null,
+    "peak_allocated_mb": null,
+    "reserved_before_mb": null,
+    "reserved_after_mb": null,
+    "peak_reserved_mb": null,
+    "memory_reduction_percent": null,
+    "latency_ms": null,
+    "throughput": null,
+    "oom_occurred": null
+  },
+  "blockers": [
+    "No NVIDIA L4 is available on this host.",
+    "PyTorch is CPU-only; CUDA is unavailable.",
+    "Triton is not installed, so submission kernels cannot be imported or run.",
+    "The CUDA toolkit compiler nvcc is not installed."
+  ],
+  "execution_evidence": {
+    "command": "python scripts/benchmark_gdn_memory_lifetime.py --out my_submission/reports/gdn_prefill_memory_lifetime.json",
+    "outcome": "PENDING; zero A/B correctness cases and zero measurements",
+    "log": "gpu_memory_lifetime_execution.log",
+    "report": "gdn_prefill_memory_lifetime.json"
+  }
+}

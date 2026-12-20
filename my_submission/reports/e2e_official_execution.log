@@ -1,0 +1,36 @@
+COMMAND: python evaluate.py my_submission --e2e-only --quick
+Traceback (most recent call last):
+  File "[workspace]\evaluate.py", line 111, in <module>
+    main()
+    ~~~~^^
+  File "[workspace]\evaluate.py", line 54, in main
+    sub = load_submission(a.submission)
+  File "[workspace]\gdnbench\slots.py", line 48, in load_submission
+    spec.loader.exec_module(module)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1026, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "[workspace]\my_submission\solution.py", line 15, in <module>
+    from kernels.gated_rmsnorm import gated_rmsnorm as _gated_rmsnorm_triton
+  File "[workspace]\my_submission\kernels\gated_rmsnorm.py", line 12, in <module>
+    import triton
+ModuleNotFoundError: No module named 'triton'
+EXIT_CODE: 1
+COMMAND: python evaluate.py my_submission --e2e-only
+Traceback (most recent call last):
+  File "[workspace]\evaluate.py", line 111, in <module>
+    main()
+    ~~~~^^
+  File "[workspace]\evaluate.py", line 54, in main
+    sub = load_submission(a.submission)
+  File "[workspace]\gdnbench\slots.py", line 48, in load_submission
+    spec.loader.exec_module(module)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1026, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "[workspace]\my_submission\solution.py", line 15, in <module>
+    from kernels.gated_rmsnorm import gated_rmsnorm as _gated_rmsnorm_triton
+  File "[workspace]\my_submission\kernels\gated_rmsnorm.py", line 12, in <module>
+    import triton
+ModuleNotFoundError: No module named 'triton'
+EXIT_CODE: 1

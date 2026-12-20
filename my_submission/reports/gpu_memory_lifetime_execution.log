@@ -1,0 +1,103 @@
+COMMAND: python scripts/benchmark_gdn_memory_lifetime.py --out my_submission/reports/gdn_prefill_memory_lifetime.json
+{
+  "baseline_implementation": "gdn_prefill_baseline (same kernels/math, original scratch references retained)",
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton."
+  ],
+  "correctness": {},
+  "environment": {
+    "blockers": [
+      "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+      "Triton is not installed; custom kernel imports and execution require Triton."
+    ],
+    "cuda": {
+      "available": false,
+      "device_count": 0,
+      "devices": [],
+      "error": null
+    },
+    "cuda_toolkit": {
+      "available": false,
+      "error": "nvcc was not found.",
+      "version": null
+    },
+    "cuda_triton_smoke_test": {
+      "error": "CUDA is unavailable.",
+      "passed": null,
+      "status": "SKIPPED"
+    },
+    "dependencies": {
+      "huggingface_hub": {
+        "available": true,
+        "version": "0.35.3"
+      },
+      "safetensors": {
+        "available": true,
+        "version": "0.6.2"
+      },
+      "torch": {
+        "available": true,
+        "version": "2.7.0"
+      },
+      "triton": {
+        "available": false,
+        "version": null
+      }
+    },
+    "generated_at_utc": "2026-12-20T16:19:34.126215+00:00",
+    "gpu": null,
+    "model_weights": {
+      "available": true,
+      "config_present": true,
+      "error": null,
+      "missing_shards": [],
+      "path": "[local model cache]",
+      "safetensors_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ]
+    },
+    "nvidia_smi": {
+      "available": true,
+      "devices": [
+        {
+          "compute_capability": "8.9",
+          "driver_version": "592.82",
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+          "total_vram_mib": 4094
+        }
+      ],
+      "error": null
+    },
+    "python": {
+      "implementation": "CPython",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "version": "3.13.1"
+    },
+    "pytorch": {
+      "cuda_build": null,
+      "version": "2.7.0+cpu"
+    },
+    "schema_version": 1,
+    "status": "BLOCKED",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton": {
+      "available": false,
+      "version": null
+    }
+  },
+  "generated_at_utc": "2026-12-20T16:19:34.219755+00:00",
+  "gpu_execution_status": "PENDING",
+  "measurements": [],
+  "memory_method": "Warm each implementation, synchronize, release warm-up outputs, empty allocator cache, reset peak stats, then measure allocated/reserved peaks with inputs held live.",
+  "optimized_implementation": "gdn_prefill (same kernels/math, consumed scratch references released)",
+  "quick": false,
+  "reason": "A CUDA/Triton runtime and complete model weights are required for A/B measurement.",
+  "schema_version": 1,
+  "status": "PENDING",
+  "timing_method": "Official interleaved CUDA-event helper; baseline and optimized implementations share input tensors."
+}
+GDN prefill memory lifetime report saved to [workspace]\my_submission\reports\gdn_prefill_memory_lifetime.json
+EXIT_CODE: 0

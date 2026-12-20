@@ -1,0 +1,295 @@
+COMMAND: python scripts/analyze_gpu_memory.py
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton."
+  ],
+  "environment": {
+    "blockers": [
+      "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+      "Triton is not installed; custom kernel imports and execution require Triton."
+    ],
+    "cuda": {
+      "available": false,
+      "device_count": 0,
+      "devices": [],
+      "error": null
+    },
+    "cuda_toolkit": {
+      "available": false,
+      "error": "nvcc was not found.",
+      "version": null
+    },
+    "cuda_triton_smoke_test": {
+      "error": "CUDA is unavailable.",
+      "passed": null,
+      "status": "SKIPPED"
+    },
+    "dependencies": {
+      "huggingface_hub": {
+        "available": true,
+        "version": "0.35.3"
+      },
+      "safetensors": {
+        "available": true,
+        "version": "0.6.2"
+      },
+      "torch": {
+        "available": true,
+        "version": "2.7.0"
+      },
+      "triton": {
+        "available": false,
+        "version": null
+      }
+    },
+    "generated_at_utc": "2026-12-20T16:19:34.123975+00:00",
+    "gpu": null,
+    "model_weights": {
+      "available": true,
+      "config_present": true,
+      "error": null,
+      "missing_shards": [],
+      "path": "[local model cache]",
+      "safetensors_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ]
+    },
+    "nvidia_smi": {
+      "available": true,
+      "devices": [
+        {
+          "compute_capability": "8.9",
+          "driver_version": "592.82",
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+          "total_vram_mib": 4094
+        }
+      ],
+      "error": null
+    },
+    "python": {
+      "implementation": "CPython",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "version": "3.13.1"
+    },
+    "pytorch": {
+      "cuda_build": null,
+      "version": "2.7.0+cpu"
+    },
+    "schema_version": 1,
+    "status": "BLOCKED",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton": {
+      "available": false,
+      "version": null
+    }
+  },
+  "generated_at_utc": "2026-12-20T16:19:34.220311+00:00",
+  "gpu_measurements": {
+    "correctness": {},
+    "end_to_end_latency": null,
+    "kernel_profiles": {},
+    "reason": "No GPU measurements are produced unless CUDA, Triton, and model weights are available.",
+    "status": "PENDING"
+  },
+  "schema_version": 1,
+  "static_analysis": {
+    "gdn_prefill_allocation_model": {
+      "formulas": {
+        "chunk_matrices": "batch * heads * chunks * chunk^2 * dtype_bytes (Tinv); fp32 A is 4 bytes",
+        "output_and_state": "batch * sequence * heads * head_dim * dtype_bytes + batch * heads * head_dim^2 * 4",
+        "padded_sequence": "ceil(sequence / chunk) * chunk",
+        "token_buffers": "batch * heads * padded_sequence * head_dim * dtype_bytes"
+      },
+      "note": "Pass all five --batch/--sequence/--heads/--head-dim/--dtype options for numeric static allocation estimates."
+    },
+    "kernel_notes": {
+      "conv1d_decode": {
+        "launches": 1,
+        "observation": "K=4 fast path packs state and weights into 64-bit words; state is updated in place.",
+        "safe_experiment": "Benchmark channel/batch tiling per official batch shape and retain exact state checks."
+      },
+      "conv1d_prefill": {
+        "launches": 1,
+        "observation": "K=4 fast path reuses a short time window in registers; it allocates output and returned convolution state.",
+        "safe_experiment": "Benchmark CHUNK_T and BLOCK_C candidates; avoid increasing tile size without register/spill data."
+      },
+      "gated_rmsnorm": {
+        "launches": 1,
+        "observation": "Fused reduction and elementwise output use fp32 accumulations and allocate one output tensor.",
+        "safe_experiment": "Benchmark row tile and warp configurations; check non-power-of-two dimensions before accepting a candidate."
+      },
+      "gdn_decode": {
+        "launches": 1,
+        "observation": "Reads and writes each fp32 state tile once, with q/k/gates loaded redundantly across BLOCK_V programs.",
+        "safe_experiment": "Use correctness-gated BLOCK_V and warp sweeps; register pressure and redundant q/k reads need device profiling."
+      },
+      "gdn_prefill": {
+        "largest_shape_dependent_buffers": [
+          "h_buf",
+          "A_buf",
+          "Tinv_buf",
+          "q_buf",
+          "k_buf",
+          "v_buf",
+          "u_buf",
+          "w_buf",
+          "vn_buf"
+        ],
+        "launches": 6,
+        "observation": "The optimized wrapper releases scratch references after final same-stream consumers; baseline entry point retains references to return.",
+        "safe_experiment": "Compare measured peak allocated/reserved memory and official-reference correctness on CUDA; static live-byte estimates do not establish allocator savings."
+      }
+    },
+    "model_config_estimates": {
+      "gdn_prefill_benchmark_estimates": [
+        {
+          "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+          "all_live_tensor_bytes_before_return": 177733632,
+          "allocation_bytes": {
+            "A_buf": 16777216,
+            "Tinv_buf": 8388608,
+            "beta_buf": 262144,
+            "gc_buf": 262144,
+            "h_buf": 33554432,
+            "k_buf": 16777216,
+            "o_output": 16777216,
+            "q_buf": 16777216,
+            "state_output": 1048576,
+            "u_buf": 16777216,
+            "v_buf": 16777216,
+            "vn_buf": 16777216,
+            "w_buf": 16777216
+          },
+          "baseline_peak_live_tensor_bytes_estimate": 177733632,
+          "chunk": 64,
+          "chunks": 64,
+          "estimated_peak_live_tensor_reduction_bytes": 58982400,
+          "estimated_peak_live_tensor_reduction_percent": 33.1858407079646,
+          "input_shape": {
+            "batch": 1,
+            "dtype": "bf16",
+            "head_dim": 128,
+            "heads": 16,
+            "sequence": 4096
+          },
+          "optimized_end_live_tensor_bytes": 17825792,
+          "optimized_live_bytes_by_phase": {
+            "forward_h": 118751232,
+            "forward_o": 101974016,
+            "prep_and_kkt": 67633152,
+            "solve": 76021760,
+            "uw": 92798976
+          },
+          "optimized_peak_live_tensor_bytes_estimate": 118751232,
+          "padded_sequence": 4096,
+          "padding_tokens": 0,
+          "returned_output_bytes": 17825792,
+          "scratch_bytes": 159907840
+        },
+        {
+          "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+          "all_live_tensor_bytes_before_return": 357564416,
+          "allocation_bytes": {
+            "A_buf": 33554432,
+            "Tinv_buf": 16777216,
+            "beta_buf": 524288,
+            "gc_buf": 524288,
+            "h_buf": 67108864,
+            "k_buf": 33554432,
+            "o_output": 33554432,
+            "q_buf": 33554432,
+            "state_output": 4194304,
+            "u_buf": 33554432,
+            "v_buf": 33554432,
+            "vn_buf": 33554432,
+            "w_buf": 33554432
+          },
+          "baseline_peak_live_tensor_bytes_estimate": 357564416,
+          "chunk": 64,
+          "chunks": 32,
+          "estimated_peak_live_tensor_reduction_bytes": 117964800,
+          "estimated_peak_live_tensor_reduction_percent": 32.99120234604106,
+          "input_shape": {
+            "batch": 4,
+            "dtype": "bf16",
+            "head_dim": 128,
+            "heads": 16,
+            "sequence": 2048
+          },
+          "optimized_end_live_tensor_bytes": 37748736,
+          "optimized_live_bytes_by_phase": {
+            "forward_h": 239599616,
+            "forward_o": 206045184,
+            "prep_and_kkt": 135266304,
+            "solve": 152043520,
+            "uw": 185597952
+          },
+          "optimized_peak_live_tensor_bytes_estimate": 239599616,
+          "padded_sequence": 2048,
+          "padding_tokens": 0,
+          "returned_output_bytes": 37748736,
+          "scratch_bytes": 319815680
+        },
+        {
+          "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+          "all_live_tensor_bytes_before_return": 707788800,
+          "allocation_bytes": {
+            "A_buf": 67108864,
+            "Tinv_buf": 33554432,
+            "beta_buf": 1048576,
+            "gc_buf": 1048576,
+            "h_buf": 134217728,
+            "k_buf": 67108864,
+            "o_output": 67108864,
+            "q_buf": 67108864,
+            "state_output": 1048576,
+            "u_buf": 67108864,
+            "v_buf": 67108864,
+            "vn_buf": 67108864,
+            "w_buf": 67108864
+          },
+          "baseline_peak_live_tensor_bytes_estimate": 707788800,
+          "chunk": 64,
+          "chunks": 256,
+          "estimated_peak_live_tensor_reduction_bytes": 235929600,
+          "estimated_peak_live_tensor_reduction_percent": 33.333333333333336,
+          "input_shape": {
+            "batch": 1,
+            "dtype": "bf16",
+            "head_dim": 128,
+            "heads": 16,
+            "sequence": 16384
+          },
+          "optimized_end_live_tensor_bytes": 68157440,
+          "optimized_live_bytes_by_phase": {
+            "forward_h": 471859200,
+            "forward_o": 404750336,
+            "prep_and_kkt": 270532608,
+            "solve": 304087040,
+            "uw": 371195904
+          },
+          "optimized_peak_live_tensor_bytes_estimate": 471859200,
+          "padded_sequence": 16384,
+          "padding_tokens": 0,
+          "returned_output_bytes": 68157440,
+          "scratch_bytes": 639631360
+        }
+      ],
+      "model_dimensions": {
+        "conv_dim": 6144,
+        "gdn_head_dim": 128,
+        "gdn_heads": 16
+      },
+      "source": "Local model config.json; no checkpoint weights or GPU execution required.",
+      "status": "STATIC_ESTIMATE"
+    },
+    "no_kernel_defaults_changed": true,
+    "no_measured_traffic_inferred_from_allocation_sizes": true
+  },
+  "status": "STATIC_ANALYSIS_COMPLETE_GPU_MEASUREMENTS_PENDING"
+}
+GPU memory analysis saved to [workspace]\my_submission\reports\gpu_memory_analysis.json
+EXIT_CODE: 0

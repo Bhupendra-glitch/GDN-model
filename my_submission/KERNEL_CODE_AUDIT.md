@@ -40,7 +40,7 @@ No launch-parameter or arithmetic changes were made to production kernels: there
 
 ## Local verification
 
-`python -m unittest discover -s tests -v` ran **45 tests: 44 passed, 1 GPU-only test skipped**. `git diff --check` passed. These checks cover CPU/mock infrastructure, the profiler metadata regression, and checkpoint completeness; they do not compile or execute Triton kernels.
+`python -m unittest discover -s tests -v` ran **52 tests: 51 passed, 1 GPU-only test skipped**. `git diff --check` passed. These checks cover CPU/mock infrastructure, the profiler metadata regression, checkpoint completeness, and a source-level guard that padded GDN Q/K rows remain zero-initialized. They do not compile or execute Triton kernels.
 
 ## Priorities
 

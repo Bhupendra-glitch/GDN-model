@@ -1,0 +1,16 @@
+GPU MEMORY COMMAND SUMMARY
+COMMAND: python scripts/l4_preflight.py
+RESULT: BLOCKED (exit 2); CUDA unavailable, PyTorch 2.7.0+cpu, Triton/nvcc absent, no NVIDIA L4.
+EVIDENCE: l4_environment.json
+
+COMMAND: python scripts/benchmark_gdn_memory_lifetime.py --out my_submission/reports/gdn_prefill_memory_lifetime.json
+RESULT: PENDING (exit 0); zero A/B correctness cases and zero memory measurements.
+EVIDENCE: gdn_prefill_memory_lifetime.json; gpu_memory_lifetime_execution.log
+
+COMMAND: python scripts/analyze_gpu_memory.py
+RESULT: STATIC_ANALYSIS_COMPLETE_GPU_MEASUREMENTS_PENDING (exit 0); static estimates only.
+EVIDENCE: gpu_memory_analysis.json; gpu_memory_analysis_execution.log
+
+COMMAND: python scripts/optimize_gdn_memory.py
+RESULT: PENDING (exit 0); no GPU candidate measurements or production changes.
+EVIDENCE: gdn_memory_optimization.json; gpu_memory_optimization_execution.log

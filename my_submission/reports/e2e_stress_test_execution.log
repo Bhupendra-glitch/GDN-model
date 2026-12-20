@@ -1,0 +1,14 @@
+COMMAND: python -m unittest discover -s tests -p test_backbone_e2e.py -v
+test_cache_audit_detects_stale_unused_kv_entries (test_backbone_e2e.BackboneE2ETests.test_cache_audit_detects_stale_unused_kv_entries) ... ok
+test_cache_reset_audit_detects_reused_cache (test_backbone_e2e.BackboneE2ETests.test_cache_reset_audit_detects_reused_cache) ... ok
+test_default_evaluator_set_contains_fourteen_batches (test_backbone_e2e.BackboneE2ETests.test_default_evaluator_set_contains_fourteen_batches) ... ok
+test_mixed_gdn_attention_caches_and_recurrent_updates (test_backbone_e2e.BackboneE2ETests.test_mixed_gdn_attention_caches_and_recurrent_updates) ... ok
+test_numerical_error_metrics_use_official_e2e_thresholds (test_backbone_e2e.BackboneE2ETests.test_numerical_error_metrics_use_official_e2e_thresholds) ... ok
+test_reference_custom_prefill_and_single_decode (test_backbone_e2e.BackboneE2ETests.test_reference_custom_prefill_and_single_decode) ... ok
+test_repeated_decode_resets_cache_and_handles_batch_variation (test_backbone_e2e.BackboneE2ETests.test_repeated_decode_resets_cache_and_handles_batch_variation) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 0.032s
+System.Management.Automation.RemoteException
+OK
+EXIT_CODE: 0
