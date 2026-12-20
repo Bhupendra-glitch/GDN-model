@@ -139,6 +139,36 @@ def _timed(fn):
     return start.elapsed_time(end)
 
 
+def _scenario_work_items(sc):
+    if sc["kind"] == "prefill":
+        return sc["batch"] * sc["prompt"]
+    return sc["batch"]
+
+
+@torch.no_grad()
+def _scenario_peak_memory(backbone, sc):
+    _free(backbone)
+    torch.cuda.synchronize()
+    baseline_allocated = torch.cuda.memory_allocated()
+    baseline_reserved = torch.cuda.memory_reserved()
+    torch.cuda.reset_peak_memory_stats()
+    run_scenario(backbone, sc, seed=9000)
+    torch.cuda.synchronize()
+    result = {
+        "peak_allocated_bytes": int(torch.cuda.max_memory_allocated()),
+        "peak_reserved_bytes": int(torch.cuda.max_memory_reserved()),
+        "peak_extra_allocated_bytes": max(
+            0, int(torch.cuda.max_memory_allocated() - baseline_allocated)
+        ),
+        "peak_extra_reserved_bytes": max(
+            0, int(torch.cuda.max_memory_reserved() - baseline_reserved)
+        ),
+        "measurement_note": "Peak includes this backbone's scenario allocations above the shared model baseline.",
+    }
+    _free(backbone)
+    return result
+
+
 @torch.no_grad()
 def _paired_decode(base, sub, sc, rounds):
     """Both backbones prefill the same batch, then alternate single decode steps, each timed on its own. Pairs are
@@ -175,6 +205,10 @@ def time_e2e(baseline, sub, rounds=E2E_ROUNDS, log=print):
         for bb in cands.values():                   # warm-up (Triton autotuning, CUDA-graph capture, ...)
             run_scenario(bb, sc, seed=1000)
             _free(bb)
+        peak_memory = {
+            name: _scenario_peak_memory(backbone, sc)
+            for name, backbone in cands.items()
+        }
         if sc["kind"] == "decode":
             tb, ts, sp = _paired_decode(baseline, sub, sc, max(2, rounds // 3))
         else:
@@ -185,8 +219,20 @@ def time_e2e(baseline, sub, rounds=E2E_ROUNDS, log=print):
                     _free(cands[n])
                 ratios.append(times["baseline"][-1] / times["submission"][-1])
             tb, ts, sp = statistics.median(times["baseline"]), statistics.median(times["submission"]), statistics.median(ratios)
-        out.append(dict(scenario=sc["name"], baseline_ms=round(tb, 3), submission_ms=round(ts, 3), speedup=round(sp, 4),
-                        unit="ms per decode step" if sc["kind"] == "decode" else "ms per prefill"))
+        work_items = _scenario_work_items(sc)
+        out.append(dict(
+            scenario=sc["name"],
+            baseline_ms=round(tb, 3),
+            submission_ms=round(ts, 3),
+            speedup=round(sp, 4),
+            unit="ms per decode step" if sc["kind"] == "decode" else "ms per prefill",
+            throughput={
+                "unit": "tokens/second",
+                "baseline": work_items / (tb / 1000.0),
+                "submission": work_items / (ts / 1000.0),
+            },
+            peak_memory=peak_memory,
+        ))
         log(f"[e2e] {sc['name']:<18} baseline {tb:9.2f} ms   submission {ts:9.2f} ms   {sp:6.2f}x")
     return out
 

@@ -16,6 +16,8 @@ from scripts.kernel_tuning import (
     select_fastest_candidate,
 )
 from scripts.l4_pipeline import write_json_report
+from gdnbench.timing import summarize_latencies
+from gdnbench.e2e_bench import _scenario_work_items
 
 
 class _FakeKernel:
@@ -26,6 +28,32 @@ class _FakeKernel:
 
 
 class KernelProfilingTests(unittest.TestCase):
+    def test_latency_summary_includes_nearest_rank_p95_and_extrema(self):
+        summary = summarize_latencies(list(range(1, 101)))
+
+        self.assertEqual(summary, {
+            "mean_ms": 50.5,
+            "median_ms": 50.5,
+            "p95_ms": 95,
+            "min_ms": 1,
+            "max_ms": 100,
+            "reps": 100,
+        })
+
+    def test_latency_summary_rejects_empty_samples(self):
+        with self.assertRaisesRegex(ValueError, "At least one latency sample"):
+            summarize_latencies([])
+
+    def test_e2e_token_workload_counts_prefill_and_decode_tokens(self):
+        self.assertEqual(
+            _scenario_work_items({"kind": "prefill", "batch": 8, "prompt": 512}),
+            4096,
+        )
+        self.assertEqual(
+            _scenario_work_items({"kind": "decode", "batch": 64, "steps": 16}),
+            64,
+        )
+
     def test_candidate_sets_cover_each_slot_and_keep_default(self):
         for slot in SLOT_ORDER:
             shape = (2, 64) if slot in ("conv1d_prefill", "gdn_prefill") else (

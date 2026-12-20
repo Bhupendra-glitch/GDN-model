@@ -6,6 +6,22 @@ import time
 import torch
 
 
+def summarize_latencies(samples):
+    """Summarize millisecond samples; p95 uses the nearest-rank definition."""
+    ordered = sorted(samples)
+    if not ordered:
+        raise ValueError("At least one latency sample is required.")
+    p95_index = (95 * len(ordered) + 99) // 100 - 1
+    return {
+        "mean_ms": statistics.mean(ordered),
+        "median_ms": statistics.median(ordered),
+        "p95_ms": ordered[p95_index],
+        "min_ms": ordered[0],
+        "max_ms": ordered[-1],
+        "reps": len(ordered),
+    }
+
+
 class L2Flush:
     """Evicts the L2 cache by zeroing a buffer twice its size (kernel timings are cold-cache)."""
 
@@ -42,7 +58,7 @@ def interleaved(cands: dict, prepare=None, min_reps=10, max_reps=600, target_s=1
     """cands: name -> fn(rep) (fn receives the rep index, e.g. to rotate input sets).
     prepare(name, rep): untimed setup before each call (e.g. restore in-place state); then flush, then spin.
     check(name, rep, result): called on the first `n_check` results of each candidate (and the last); may raise.
-    Returns name -> dict(median_ms, min_ms, reps)."""
+    Returns name -> latency summaries in milliseconds, including nearest-rank p95."""
     names = list(cands)
     # warm-up (also triggers Triton autotuning / lazy compilation) and a rough per-call estimate
     est = {}
@@ -81,4 +97,4 @@ def interleaved(cands: dict, prepare=None, min_reps=10, max_reps=600, target_s=1
             times[n].append(e0.elapsed_time(e1))
             if check and (r < n_check or r == reps - 1):
                 check(n, r, out)
-    return {n: dict(median_ms=statistics.median(t), min_ms=min(t), reps=len(t)) for n, t in times.items()}
+    return {n: summarize_latencies(t) for n, t in times.items()}

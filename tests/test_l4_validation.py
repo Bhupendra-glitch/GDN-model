@@ -28,6 +28,7 @@ class L4PipelineReportTests(unittest.TestCase):
             "dependencies": {"triton": {"available": triton}},
             "blockers": [],
             "gpu": {"name": "NVIDIA L4"},
+            "target_gpu_match": True,
         }
 
     def test_json_report_creates_parent_directory(self):
@@ -61,6 +62,15 @@ class L4PipelineReportTests(unittest.TestCase):
         blockers = readiness_blockers(self._environment(triton=False))
         self.assertTrue(any("Triton is not installed" in blocker for blocker in blockers))
 
+    def test_non_l4_cuda_gpu_is_a_preflight_blocker(self):
+        environment = self._environment()
+        environment["gpu"] = {"name": "NVIDIA GeForce RTX 3050 A Laptop GPU"}
+        environment["target_gpu_match"] = False
+
+        blockers = readiness_blockers(environment)
+
+        self.assertTrue(any("NVIDIA L4 was not detected" in blocker for blocker in blockers))
+
     def test_cuda_triton_smoke_is_skipped_when_cuda_is_unavailable(self):
         result = _cuda_triton_smoke_test(cuda_available=False, triton_available=True)
         self.assertEqual(result["status"], "SKIPPED")
@@ -77,7 +87,7 @@ class L4PipelineReportTests(unittest.TestCase):
     @patch("scripts.l4_pipeline.shutil.which", return_value="nvidia-smi")
     def test_driver_visible_gpu_is_reported_without_cuda_runtime(self, _which, run):
         run.return_value = Mock(
-            stdout="0, NVIDIA GeForce RTX 3050 Laptop GPU, 4094, 592.82\n"
+            stdout="0, NVIDIA GeForce RTX 3050 Laptop GPU, 8.9, 4094, 592.82\n"
         )
 
         result = _nvidia_smi_info()
@@ -89,6 +99,7 @@ class L4PipelineReportTests(unittest.TestCase):
                 {
                     "index": 0,
                     "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+                    "compute_capability": "8.9",
                     "total_vram_mib": 4094,
                     "driver_version": "592.82",
                 }
@@ -96,7 +107,7 @@ class L4PipelineReportTests(unittest.TestCase):
         )
         self.assertEqual(
             run.call_args.args[0][1],
-            "--query-gpu=index,name,memory.total,driver_version",
+            "--query-gpu=index,name,compute_cap,memory.total,driver_version",
         )
 
     @patch("scripts.l4_pipeline.subprocess.run", side_effect=subprocess.TimeoutExpired("nvidia-smi", 10))

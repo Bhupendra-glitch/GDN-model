@@ -72,7 +72,7 @@ def _nvidia_smi_info():
         result = subprocess.run(
             [
                 executable,
-                "--query-gpu=index,name,memory.total,driver_version",
+                "--query-gpu=index,name,compute_cap,memory.total,driver_version",
                 "--format=csv,noheader,nounits",
             ],
             check=True,
@@ -82,11 +82,14 @@ def _nvidia_smi_info():
         )
         devices = []
         for line in result.stdout.splitlines():
-            index, name, memory_total, driver_version = (field.strip() for field in line.split(",", 3))
+            index, name, compute_capability, memory_total, driver_version = (
+                field.strip() for field in line.split(",", 4)
+            )
             devices.append(
                 {
                     "index": int(index),
                     "name": name,
+                    "compute_capability": compute_capability,
                     "total_vram_mib": int(memory_total),
                     "driver_version": driver_version,
                 }
@@ -302,6 +305,8 @@ def collect_environment(repo_root=ROOT):
         blockers.append("PyTorch is not installed or could not be imported.")
     if not cuda["available"]:
         blockers.append("CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.")
+    elif not any("L4" in device["name"] for device in cuda["devices"]):
+        blockers.append("NVIDIA L4 was not detected; refusing to report non-L4 results as L4 benchmarks.")
     if not dependencies["triton"]["available"]:
         blockers.append("Triton is not installed; custom kernel imports and execution require Triton.")
     if cuda_triton_smoke_test["status"] == "FAIL":
@@ -343,6 +348,13 @@ def readiness_blockers(environment):
     blockers = list(environment.get("blockers", []))
     if not environment.get("cuda", {}).get("available", False):
         message = "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required."
+        if message not in blockers:
+            blockers.append(message)
+    elif not environment.get(
+        "target_gpu_match",
+        "L4" in (environment.get("gpu") or {}).get("name", ""),
+    ):
+        message = "NVIDIA L4 was not detected; refusing to report non-L4 results as L4 benchmarks."
         if message not in blockers:
             blockers.append(message)
     triton = environment.get("dependencies", {}).get("triton", {})
@@ -564,6 +576,20 @@ def measure_peak_memory(fn, args, device):
     }
 
 
+def _kernel_throughput(slot, shape, latency_ms):
+    if slot in ("conv1d_prefill", "gdn_prefill"):
+        work_items, unit = shape[0] * shape[1], "tokens"
+    elif slot in ("conv1d_decode", "gdn_decode"):
+        work_items, unit = shape, "sequences"
+    else:
+        work_items, unit = shape, "rows"
+    return {
+        "work_items": work_items,
+        "unit": unit,
+        "work_items_per_second": work_items / (latency_ms / 1000.0),
+    }
+
+
 def run_official_benchmark(repo_root=ROOT, submission_dir=None, quick=False):
     """Correctness-gate official shape benchmarks and collect timing, cold-call, and memory data."""
     import torch
@@ -658,12 +684,26 @@ def run_official_benchmark(repo_root=ROOT, submission_dir=None, quick=False):
                     custom_timing = timing["submission"]
                     entry["timing"] = {
                         "reference_median_ms": reference_timing["median_ms"],
+                        "reference_mean_ms": reference_timing["mean_ms"],
+                        "reference_p95_ms": reference_timing["p95_ms"],
                         "reference_min_ms": reference_timing["min_ms"],
+                        "reference_max_ms": reference_timing["max_ms"],
                         "custom_median_ms": custom_timing["median_ms"],
+                        "custom_mean_ms": custom_timing["mean_ms"],
+                        "custom_p95_ms": custom_timing["p95_ms"],
                         "custom_min_ms": custom_timing["min_ms"],
+                        "custom_max_ms": custom_timing["max_ms"],
                         "speedup": reference_timing["median_ms"] / custom_timing["median_ms"],
                         "repetitions": reference_timing["reps"],
                         "method": "gdnbench.kernel_bench.time_shape (interleaved CUDA-event timing)",
+                    }
+                    entry["throughput"] = {
+                        "reference": _kernel_throughput(
+                            slot, shape, reference_timing["median_ms"]
+                        ),
+                        "custom": _kernel_throughput(
+                            slot, shape, custom_timing["median_ms"]
+                        ),
                     }
                 shape_results.append(entry)
                 del args

@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-20T15:32:30.306255+00:00",
+  "status": "BLOCKED",
+  "performance_claims": "None; no L4 kernel or end-to-end measurements were collected.",
+  "environment": {
+    "host_os": "Windows 11",
+    "python": "CPython 3.13.1",
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "compute_capability": "8.9",
+      "total_vram_mib": 4094,
+      "driver_version": "592.82",
+      "driver_cuda_compatibility_version": "13.1",
+      "torch_cuda_available": false,
+      "l4_detected": false,
+      "l4_compute_capability": null,
+      "l4_vram_bytes": null
+    },
+    "software": {
+      "pytorch": "2.7.0+cpu",
+      "pytorch_cuda_build": null,
+      "triton": null,
+      "cuda_toolkit": null,
+      "nvcc_available": false
+    },
+    "model_weights_available": true,
+    "blockers": [
+      "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+      "Triton is not installed; custom kernel imports and execution require Triton."
+    ]
+  },
+  "preflight": {
+    "status": "BLOCKED",
+    "cuda_triton_smoke_test": "SKIPPED",
+    "nvidia_smi_memory_snapshot_mib": {
+      "used": 0,
+      "total": 4094,
+      "note": "Instantaneous host snapshot only; not a benchmark peak."
+    },
+    "evidence_file": "l4_environment.json"
+  },
+  "methodology": {
+    "kernel_timing": "Official interleaved CUDA events with L2 flush and GPU spin; no host-only timings substituted.",
+    "warmup_calls_per_candidate": 2,
+    "estimate_calls_per_candidate": 3,
+    "measured_repetitions": null,
+    "full_mode_target_seconds_per_candidate": 1.5,
+    "full_mode_repetition_range": [
+      10,
+      600
+    ],
+    "latency_statistics": [
+      "mean_ms",
+      "median_ms",
+      "p95_ms_nearest_rank",
+      "min_ms",
+      "max_ms"
+    ],
+    "throughput_units": {
+      "prefill": "tokens/second",
+      "decode": "sequences/second",
+      "gated_rmsnorm": "rows/second"
+    }
+  },
+  "kernel_benchmarks": {
+    "status": "NOT_RUN",
+    "correctness": "NOT_RUN",
+    "results": {
+      "gdn_prefill": {
+        "shapes": [
+          [
+            1,
+            4096
+          ],
+          [
+            4,
+            2048
+          ],
+          [
+            1,
+            16384
+          ]
+        ],
+        "status": "NOT_RUN",
+        "measurements": null
+      },
+      "gdn_decode": {
+        "batch_sizes": [
+          1,
+          32,
+          256
+        ],
+        "status": "NOT_RUN",
+        "measurements": null
+      },
+      "gated_rmsnorm": {
+        "row_counts": [
+          16,
+          4096,
+          65536,
+          262144
+        ],
+        "status": "NOT_RUN",
+        "measurements": null
+      },
+      "conv1d_prefill": {
+        "shapes": [
+          [
+            1,
+            4096
+          ],
+          [
+            4,
+            2048
+          ],
+          [
+            1,
+            16384
+          ]
+        ],
+        "status": "NOT_RUN",
+        "measurements": null
+      },
+      "conv1d_decode": {
+        "batch_sizes": [
+          1,
+          32,
+          256
+        ],
+        "status": "NOT_RUN",
+        "measurements": null
+      }
+    }
+  },
+  "end_to_end": {
+    "status": "NOT_RUN",
+    "custom_backbone_selected_by_validator": "submission.Backbone (CustomGDNModel)",
+    "custom_backbone_executed": false,
+    "correctness_batches_expected": 14,
+    "correctness_batches_tested": 0,
+    "top1_agreement": null,
+    "kl_divergence": null,
+    "scenarios": [
+      {
+        "name": "prefill_b1_t4096",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null
+      },
+      {
+        "name": "prefill_b8_t512",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null
+      },
+      {
+        "name": "decode_b1_ctx512",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null
+      },
+      {
+        "name": "decode_b32_ctx256",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null
+      },
+      {
+        "name": "requested_prefill_b8_t4096",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null,
+        "official_evaluator_scenario": false
+      },
+      {
+        "name": "requested_decode_b1_ctx4096",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null,
+        "official_evaluator_scenario": false
+      },
+      {
+        "name": "requested_decode_b64_ctx1024",
+        "status": "NOT_RUN",
+        "latency_ms": null,
+        "tokens_per_second": null,
+        "peak_memory_bytes": null,
+        "official_evaluator_scenario": false
+      }
+    ]
+  },
+  "profiling": {
+    "status": "NOT_RUN",
+    "nvidia_profiler_data": null,
+    "occupancy": null,
+    "registers": null,
+    "shared_memory": null,
+    "bandwidth": null,
+    "launch_overhead": null
+  },
+  "optimization": {
+    "status": "NOT_RUN",
+    "baseline_available": false,
+    "correctness_gated_candidates_tested": 0,
+    "before_after_comparison": null,
+    "production_kernel_changes": 0
+  },
+  "attempted_commands": [
+    {
+      "command": "python scripts/l4_preflight.py",
+      "status": "BLOCKED",
+      "exit_code": 2
+    },
+    {
+      "command": "python scripts/benchmark_l4_kernels.py",
+      "status": "PENDING",
+      "exit_code": 2,
+      "kernels_measured": 0,
+      "shapes_measured": 0
+    },
+    {
+      "command": "python scripts/validate_l4_kernels.py",
+      "status": "PENDING",
+      "exit_code": 2,
+      "kernels_validated": 0,
+      "cases_validated": 0
+    },
+    {
+      "command": "python scripts/validate_backbone_e2e.py",
+      "status": "PENDING",
+      "exit_code": 2,
+      "batches_tested": 0,
+      "batches_expected": 14
+    },
+    {
+      "command": "python scripts/profile_triton_kernels.py",
+      "status": "PENDING",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/autotune_kernels.py",
+      "status": "PENDING",
+      "exit_code": 0
+    }
+  ],
+  "tests": {
+    "status": "PASS",
+    "total": 51,
+    "passed": 50,
+    "skipped": 1,
+    "gpu_integration_skipped_reason": "CUDA and Triton are unavailable."
+  },
+  "evidence_files": [
+    "l4_environment.json",
+    "l4_kernel_benchmark.json",
+    "l4_kernel_validation.json",
+    "backbone_e2e_correctness.json",
+    "kernel_profile.json",
+    "kernel_autotune.json"
+  ],
+  "reproduction_next_steps": [
+    "Provide authorized NVIDIA L4 access and CUDA-enabled PyTorch/Triton.",
+    "Run modal preflight, kernel correctness validation, and E2E correctness validation.",
+    "Run the official per-kernel benchmark and profile/autotune scripts; only tune correctness-passing candidates.",
+    "Run the official evaluator and save score_l4.json.",
+    "Run the three requested additional E2E shapes in a separate suite without changing official evaluator settings."
+  ]
+}

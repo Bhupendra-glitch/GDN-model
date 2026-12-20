@@ -37,7 +37,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-20T11:43:05.257325+00:00",
+  "generated_at_utc": "2026-12-20T15:32:25.612944+00:00",
   "gpu": null,
   "model_weights": {
     "available": true,
@@ -53,6 +53,7 @@
     "available": true,
     "devices": [
       {
+        "compute_capability": "8.9",
         "driver_version": "592.82",
         "index": 0,
         "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
