@@ -45,6 +45,10 @@ Triton, no `nvcc`, and an RTX 3050 A Laptop GPU (4 GiB), not an L4. The
 checkpoint is present locally, but the GPU/runtime prerequisites are not.
 The configured Modal image uses Python 3.12, CUDA 12.8, PyTorch 2.5.1,
 Triton 3.1.0, and `gpu="L4"`; it has not been run.
+The authorized Modal preflight attempt built that image, but the platform
+rejected L4 execution with
+`Please add a payment method to use L4 GPU functions.` No remote E2E process
+or GPU allocation occurred.
 
 ## Reproduction after L4 authorization
 

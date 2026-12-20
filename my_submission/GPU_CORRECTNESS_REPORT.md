@@ -25,7 +25,12 @@ It exited with code 2 (`BLOCKED`). The refreshed machine-readable result is
 
 The Modal image is configured in `modal_eval.py` for Python 3.12, CUDA 12.8,
 PyTorch 2.5.1, Triton 3.1.0, and an L4. This is configuration, not evidence of
-a provisioned or executed remote environment. No Modal job was launched.
+a provisioned or executed remote environment. The authorized command
+`modal run my_submission/modal_eval.py --mode preflight` built the image and
+installed the pinned packages, but Modal rejected the L4 function before
+execution with `Please add a payment method to use L4 GPU functions.` No GPU
+was allocated, and no Modal L4 function ran. The smoke test and kernel
+validation remain unexecuted.
 
 ## Kernel results
 

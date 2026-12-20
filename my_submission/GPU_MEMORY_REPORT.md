@@ -34,7 +34,9 @@ correctly skipped GPU work when prerequisites were missing. See
 No estimated byte reduction is presented as a measured result. The host has
 CPU-only PyTorch, no Triton or `nvcc`, and an RTX 3050 A Laptop GPU rather than
 the target L4. The checkpoint is available, but this does not remove the GPU
-blocker.
+blocker. An authorized Modal attempt built the configured image but failed
+before the L4 function started because Modal reported
+`Please add a payment method to use L4 GPU functions.` No GPU memory test ran.
 
 ## Measurement method and next step
 

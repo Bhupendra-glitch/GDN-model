@@ -32,7 +32,7 @@ Latest `python scripts/l4_preflight.py` result: **BLOCKED**.
 - CUDA toolkit: `nvcc` not found.
 - Triton: not installed.
 - Qwen3.5-0.8B: config and indexed safetensors shard are present in the Hugging Face cache. All 488 tensors were read successfully with CPU PyTorch.
-- Modal configuration is present: Python 3.12, CUDA 12.8 image, PyTorch 2.5.1, Triton 3.1.0, L4 GPU request, and persistent volume `gdn-qwen35-08b-cache`. This configuration was inspected, **not executed**. No paid Modal job was launched.
+- Modal configuration is present: Python 3.12, CUDA 12.8 image, PyTorch 2.5.1, Triton 3.1.0, L4 GPU request, and persistent volume `gdn-qwen35-08b-cache`. The authorized preflight attempt built the image, but Modal rejected the L4 function before execution because the account has no payment method; no L4 workload ran.
 
 ## Kernel correctness
 
@@ -134,6 +134,7 @@ mission:
 | `python scripts/validate_backbone_e2e.py` | Exit 2; `PENDING`, 0/14 batches |
 | `python scripts/benchmark_l4_kernels.py` | Exit 2; `PENDING`, 0 kernels / 0 shapes |
 | `python scripts/benchmark_gdn_memory_lifetime.py` | Exit 0; `PENDING`, 0 measurements |
+| `modal run my_submission/modal_eval.py --mode preflight` | Image built with pinned packages; L4 function rejected before execution because the Modal account has no payment method |
 
 The refreshed evidence is in `reports/l4_environment.json`,
 `reports/l4_kernel_validation.json`, `reports/backbone_e2e_correctness.json`,
@@ -150,7 +151,9 @@ available; here it reports `SKIPPED` because CUDA is unavailable.
 | Measured GPU memory optimization | **PENDING** | [GPU_MEMORY_REPORT.md](GPU_MEMORY_REPORT.md); 0 A/B measurements |
 
 The Modal runner is configured for L4/Python 3.12/CUDA 12.8/PyTorch 2.5.1/
-Triton 3.1.0, but has not been executed. No paid GPU job was launched.
+Triton 3.1.0. Its image built successfully with the pinned packages, but the
+authorized L4 function was rejected before execution with
+`Please add a payment method to use L4 GPU functions.` No GPU was allocated.
 The runner now exposes the existing memory A/B validation script as
 `--mode memory`; no benchmark or memory result is inferred from historical
 RTX 3050 numbers or static estimates.

@@ -42,7 +42,10 @@ and are intentionally excluded.
 
 These are source configuration values only. Remote software versions, L4
 availability, Triton compilation, and CUDA smoke behavior have not been
-observed. No paid Modal job was launched.
+observed. The authorized preflight attempt built the image and installed the
+pinned packages, but Modal rejected the L4 function before execution with
+`Please add a payment method to use L4 GPU functions.` No GPU was allocated,
+so no benchmark process ran.
 
 ## Reproduction after L4 authorization
 
