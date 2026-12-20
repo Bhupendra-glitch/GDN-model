@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from scripts.l4_pipeline import (
+    _cuda_triton_smoke_test,
     _cuda_toolkit_info,
     _nvidia_smi_info,
     build_pending_benchmark_report,
@@ -59,6 +60,18 @@ class L4PipelineReportTests(unittest.TestCase):
     def test_missing_triton_is_a_preflight_blocker(self):
         blockers = readiness_blockers(self._environment(triton=False))
         self.assertTrue(any("Triton is not installed" in blocker for blocker in blockers))
+
+    def test_cuda_triton_smoke_is_skipped_when_cuda_is_unavailable(self):
+        result = _cuda_triton_smoke_test(cuda_available=False, triton_available=True)
+        self.assertEqual(result["status"], "SKIPPED")
+        self.assertIsNone(result["passed"])
+        self.assertIn("CUDA is unavailable", result["error"])
+
+    def test_cuda_triton_smoke_is_blocked_when_triton_is_unavailable(self):
+        result = _cuda_triton_smoke_test(cuda_available=True, triton_available=False)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIsNone(result["passed"])
+        self.assertIn("Triton is not installed", result["error"])
 
     @patch("scripts.l4_pipeline.subprocess.run")
     @patch("scripts.l4_pipeline.shutil.which", return_value="nvidia-smi")

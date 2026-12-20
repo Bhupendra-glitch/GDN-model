@@ -120,6 +120,41 @@ For Modal, first obtain explicit approval for the paid GPU job, then use its pre
 modal run my_submission/modal_eval.py --mode preflight
 ```
 
+## Mission recheck — 2026-12-20
+
+The following local commands were run for the GPU validation and benchmarking
+mission:
+
+| Command | Result |
+|---|---|
+| `python -m unittest discover -s tests -v` | 47 run, 46 passed, 1 CUDA/Triton-only test skipped |
+| `python -m py_compile scripts/l4_pipeline.py tests/test_l4_validation.py` | Passed |
+| `python scripts/l4_preflight.py` | Exit 2; `BLOCKED` (CUDA/Triton absent, smoke test skipped) |
+| `python scripts/validate_l4_kernels.py` | Exit 2; `PENDING`, 0 kernels / 0 cases |
+| `python scripts/validate_backbone_e2e.py` | Exit 2; `PENDING`, 0/14 batches |
+| `python scripts/benchmark_l4_kernels.py` | Exit 2; `PENDING`, 0 kernels / 0 shapes |
+| `python scripts/benchmark_gdn_memory_lifetime.py` | Exit 0; `PENDING`, 0 measurements |
+
+The refreshed evidence is in `reports/l4_environment.json`,
+`reports/l4_kernel_validation.json`, `reports/backbone_e2e_correctness.json`,
+`reports/l4_kernel_benchmark.json`, and
+`reports/gdn_prefill_memory_lifetime.json`. Preflight now includes an actual
+small Triton CUDA compilation/execution check when CUDA and Triton are
+available; here it reports `SKIPPED` because CUDA is unavailable.
+
+| Deliverable | Status | Evidence |
+|---|---|---|
+| GPU correctness | **PENDING** | [GPU_CORRECTNESS_REPORT.md](GPU_CORRECTNESS_REPORT.md); 0 kernel cases |
+| Full end-to-end validation | **PENDING** | [E2E_VALIDATION_REPORT.md](E2E_VALIDATION_REPORT.md); 0/14 batches |
+| NVIDIA L4 benchmarks | **PENDING** | [L4_BENCHMARK_REPORT.md](L4_BENCHMARK_REPORT.md); 0 of 4 scenarios |
+| Measured GPU memory optimization | **PENDING** | [GPU_MEMORY_REPORT.md](GPU_MEMORY_REPORT.md); 0 A/B measurements |
+
+The Modal runner is configured for L4/Python 3.12/CUDA 12.8/PyTorch 2.5.1/
+Triton 3.1.0, but has not been executed. No paid GPU job was launched.
+The runner now exposes the existing memory A/B validation script as
+`--mode memory`; no benchmark or memory result is inferred from historical
+RTX 3050 numbers or static estimates.
+
 ## Final submission readiness
 
 **NOT READY.** Completion remains blocked on a `READY` L4 environment, passing official validation for all five kernels, all 14 E2E batches, actual benchmark results for all four scenarios, real GPU memory A/B measurements, and correctness-gated repeatable performance improvements. Do not treat this report, static estimates, or historical RTX 3050 records as proof of L4 completion.

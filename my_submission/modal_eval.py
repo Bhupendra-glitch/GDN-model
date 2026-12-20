@@ -9,6 +9,7 @@ Usage examples:
     modal run my_submission/modal_eval.py --mode preflight
     modal run my_submission/modal_eval.py --mode validate
     modal run my_submission/modal_eval.py --mode benchmark
+    modal run my_submission/modal_eval.py --mode memory
     modal run my_submission/modal_eval.py --mode e2e-validate
 """
 import json
@@ -147,6 +148,17 @@ def run_remote(
         ]
         if quick:
             cmd.append("--quick")
+    elif mode == "memory":
+        report_name = "gdn_prefill_memory_lifetime.json"
+        report_path = f"/tmp/{report_name}"
+        cmd = [
+            sys.executable,
+            "scripts/benchmark_gdn_memory_lifetime.py",
+            "--out",
+            report_path,
+        ]
+        if quick:
+            cmd.append("--quick")
     elif mode == "e2e-validate":
         report_name = "backbone_e2e_correctness.json"
         report_path = f"/tmp/{report_name}"
@@ -161,12 +173,12 @@ def run_remote(
     else:
         raise ValueError(
             f"Unknown mode: {mode}. Expected baseline, profile, eval, preflight, validate, benchmark, "
-            "or e2e-validate."
+            "memory, or e2e-validate."
         )
 
     print("Running on Modal L4:", " ".join(cmd), flush=True)
     proc = subprocess.run(cmd, cwd="/root/work", env=env)
-    report_modes = ("preflight", "validate", "benchmark", "e2e-validate")
+    report_modes = ("preflight", "validate", "benchmark", "memory", "e2e-validate")
     if proc.returncode != 0 and mode not in report_modes:
         raise RuntimeError(f"Command failed with exit code {proc.returncode}")
 

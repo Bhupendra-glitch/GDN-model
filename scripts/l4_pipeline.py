@@ -206,6 +206,53 @@ def inspect_model_weights(repo_root=ROOT):
     return inspect_model_directory(model_path)
 
 
+def _cuda_triton_smoke_test(cuda_available, triton_available):
+    if not cuda_available:
+        return {
+            "status": "SKIPPED",
+            "passed": None,
+            "error": "CUDA is unavailable.",
+        }
+    if not triton_available:
+        return {
+            "status": "BLOCKED",
+            "passed": None,
+            "error": "Triton is not installed.",
+        }
+
+    try:
+        import torch
+        import triton
+        import triton.language as tl
+
+        @triton.jit
+        def add_one_kernel(X_ptr, Y_ptr, N: tl.constexpr, BLOCK: tl.constexpr):
+            offsets = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+            values = tl.load(X_ptr + offsets, mask=offsets < N, other=0.0)
+            tl.store(Y_ptr + offsets, values + 1.0, mask=offsets < N)
+
+        size = 257
+        x = torch.arange(size, device="cuda", dtype=torch.float32)
+        y = torch.empty_like(x)
+        add_one_kernel[(triton.cdiv(size, 128),)](x, y, size, BLOCK=128)
+        torch.cuda.synchronize()
+        passed = bool(torch.equal(y, x + 1.0))
+        return {
+            "status": "PASS" if passed else "FAIL",
+            "passed": passed,
+            "elements": size,
+            "output_shape": list(y.shape),
+            "output_dtype": str(y.dtype),
+            "error": None if passed else "Triton CUDA output did not match the expected values.",
+        }
+    except Exception as exc:
+        return {
+            "status": "FAIL",
+            "passed": False,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
 def collect_environment(repo_root=ROOT):
     """Collect software, CUDA/GPU, VRAM, dependency, and local model readiness."""
     dependencies = {
@@ -247,6 +294,9 @@ def collect_environment(repo_root=ROOT):
     model = inspect_model_weights(repo_root)
     nvidia_smi = _nvidia_smi_info()
     cuda_toolkit = _cuda_toolkit_info()
+    cuda_triton_smoke_test = _cuda_triton_smoke_test(
+        cuda["available"], dependencies["triton"]["available"]
+    )
     blockers = []
     if not dependencies["torch"]["available"]:
         blockers.append("PyTorch is not installed or could not be imported.")
@@ -254,6 +304,11 @@ def collect_environment(repo_root=ROOT):
         blockers.append("CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.")
     if not dependencies["triton"]["available"]:
         blockers.append("Triton is not installed; custom kernel imports and execution require Triton.")
+    if cuda_triton_smoke_test["status"] == "FAIL":
+        blockers.append(
+            "CUDA/Triton compilation smoke test failed: "
+            f"{cuda_triton_smoke_test['error']}"
+        )
     for package in ("safetensors", "huggingface_hub"):
         if not dependencies[package]["available"]:
             blockers.append(f"Required dependency {package} is not installed.")
@@ -272,6 +327,7 @@ def collect_environment(repo_root=ROOT):
         "pytorch": {"version": torch_version, "cuda_build": cuda_build},
         "triton": dependencies["triton"],
         "cuda": cuda,
+        "cuda_triton_smoke_test": cuda_triton_smoke_test,
         "cuda_toolkit": cuda_toolkit,
         "gpu": cuda["devices"][0] if cuda["devices"] else None,
         "nvidia_smi": nvidia_smi,

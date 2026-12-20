@@ -21,6 +21,11 @@
       "error": "nvcc was not found.",
       "version": null
     },
+    "cuda_triton_smoke_test": {
+      "error": "CUDA is unavailable.",
+      "passed": null,
+      "status": "SKIPPED"
+    },
     "dependencies": {
       "huggingface_hub": {
         "available": true,
@@ -39,7 +44,7 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-20T08:49:36.532294+00:00",
+    "generated_at_utc": "2026-12-20T11:18:26.077384+00:00",
     "gpu": null,
     "model_weights": {
       "available": true,
@@ -81,12 +86,12 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-20T08:49:37.475452+00:00",
+  "generated_at_utc": "2026-12-20T11:18:26.132427+00:00",
   "gpu_execution_status": "PENDING",
   "measurements": [],
   "memory_method": "Warm each implementation, synchronize, release warm-up outputs, empty allocator cache, reset peak stats, then measure allocated/reserved peaks with inputs held live.",
   "optimized_implementation": "gdn_prefill (same kernels/math, consumed scratch references released)",
-  "quick": true,
+  "quick": false,
   "reason": "A CUDA/Triton runtime and complete model weights are required for A/B measurement.",
   "schema_version": 1,
   "status": "PENDING",

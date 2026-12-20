@@ -14,6 +14,11 @@
     "error": "nvcc was not found.",
     "version": null
   },
+  "cuda_triton_smoke_test": {
+    "error": "CUDA is unavailable.",
+    "passed": null,
+    "status": "SKIPPED"
+  },
   "dependencies": {
     "huggingface_hub": {
       "available": true,
@@ -32,7 +37,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-20T08:58:22.159692+00:00",
+  "generated_at_utc": "2026-12-20T11:20:33.720479+00:00",
   "gpu": null,
   "model_weights": {
     "available": true,
