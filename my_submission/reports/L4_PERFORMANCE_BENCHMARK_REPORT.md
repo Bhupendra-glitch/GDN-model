@@ -114,6 +114,7 @@ System-Python preflight and readiness-gated commands:
 | `python scripts/validate_backbone_e2e.py` | PENDING, exit 2: 0/14 batches |
 | `python scripts/profile_triton_kernels.py` | PENDING report; no profiling run |
 | `python scripts/autotune_kernels.py` | PENDING report; no candidates tested |
+| `modal run my_submission/modal_eval.py --mode preflight` | BLOCKED before remote function execution: Modal requires a payment method for L4 GPU functions. No L4 GPU was allocated. |
 | `python -m unittest discover -s tests -v` | PASS: 51 total; 50 passed, 1 GPU-only test skipped |
 | `git diff --check` | PASS |
 
@@ -134,21 +135,23 @@ reports.
 Benchmark completion is blocked by:
 
 1. No NVIDIA L4 is attached or authorized for this local host.
-2. System PyTorch is CPU-only; CUDA and Triton are unavailable.
-3. `nvcc` is unavailable. The displayed CUDA 13.1 value is driver
+2. The Modal preflight attempt is rejected before GPU allocation because the
+   account has no payment method enabled.
+3. System PyTorch is CPU-only; CUDA and Triton are unavailable.
+4. `nvcc` is unavailable. The displayed CUDA 13.1 value is driver
    compatibility, not a toolkit installation.
-4. No CUDA correctness baseline exists, so launch tuning and optimization
+5. No CUDA correctness baseline exists, so launch tuning and optimization
    cannot safely begin.
-5. The three requested extra E2E shapes are not part of official evaluator
+6. The three requested extra E2E shapes are not part of official evaluator
    scenarios and need a separate benchmark invocation.
 
 ## 8. Reproduction and next steps
 
 `my_submission/modal_eval.py` already configures an L4 image (CUDA 12.8,
 Python 3.12, PyTorch 2.5.1, Triton 3.1.0) and a persistent model volume. The
-prior L4 report records that Modal rejected an earlier attempt because billing
-was not enabled. After providing an authorized L4 environment and confirming
-GPU allocation, run:
+latest preflight attempt was also rejected before the remote function started
+because Modal requires a payment method for L4 GPU functions. After enabling
+billing and confirming actual L4 allocation, run:
 
 ```powershell
 modal run my_submission/modal_eval.py --mode preflight

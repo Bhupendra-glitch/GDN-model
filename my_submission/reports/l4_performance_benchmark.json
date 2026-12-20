@@ -219,6 +219,11 @@
       "exit_code": 2
     },
     {
+      "command": "modal run my_submission/modal_eval.py --mode preflight",
+      "status": "BLOCKED",
+      "reason": "Modal requires a payment method for L4 GPU functions; no remote GPU was allocated."
+    },
+    {
       "command": "python scripts/benchmark_l4_kernels.py",
       "status": "PENDING",
       "exit_code": 2,
