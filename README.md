@@ -11,6 +11,52 @@
 
 ---
 
+## GPU memory optimization status
+
+The project already includes a GDN prefill scratch-lifetime optimization and an A/B runner:
+
+- `my_submission/kernels/gdn_prefill.py` retains `gdn_prefill_baseline` and releases intermediate references after their final same-stream consumers in `gdn_prefill`.
+- `scripts/benchmark_gdn_memory_lifetime.py` is the correctness-gated baseline-versus-optimized memory experiment.
+- `scripts/analyze_gpu_memory.py` calculates source-level tensor allocation/lifetime estimates; these are not measurements of physical VRAM.
+- `scripts/optimize_gdn_memory.py` explores correctness-gated launch candidates without changing production launch defaults.
+
+For the current model dimensions (16 GDN heads, head dimension 128), bf16 precision, and chunk size 64, static analysis estimates:
+
+| Workload | Baseline static estimate | Early-release static estimate | Estimated live-tensor difference |
+|---|---:|---:|---:|
+| B=1, T=4096 | 169.48 MiB | 113.30 MiB | 56.25 MiB (33.19%) |
+| B=4, T=2048 | 340.95 MiB | 228.50 MiB | 112.50 MiB (32.99%) |
+| B=1, T=16384 | 675.00 MiB | 450.00 MiB | 225.00 MiB (33.33%) |
+
+**These are static tensor-lifetime estimates, not measured VRAM reduction.** They exclude input tensors, allocator fragmentation, compiler/workspace allocations, and other model memory. The checked-in baseline and optimized A/B reports contain no runtime measurements; peak allocated/reserved memory, latency, throughput, and reduction fields are null or empty. See [GPU memory optimization report](my_submission/GPU_MEMORY_OPTIMIZATION_REPORT.md), [memory comparison](my_submission/reports/gpu_memory_comparison.md), [baseline JSON](my_submission/reports/gpu_memory_baseline.json), and [optimized JSON](my_submission/reports/gpu_memory_optimized.json).
+
+The latest recorded environment had an RTX 3050 A Laptop GPU visible to NVIDIA-SMI but CPU-only PyTorch (2.7.0+cpu), no Triton, and no `nvcc`. The recorded Modal L4 preflight was rejected before GPU allocation because a payment method was not configured. Therefore, L4 correctness, measured memory improvement, latency, and throughput remain **PENDING/BLOCKED**. Do not present the static percentages as measured GPU results.
+
+### Reproduce memory A/B on an authorized L4
+
+After configuring a CUDA-enabled environment with compatible PyTorch, Triton, and the model checkpoint, verify readiness first:
+
+```bash
+python scripts/l4_preflight.py
+```
+
+Then run the correctness-gated A/B:
+
+```bash
+python scripts/benchmark_gdn_memory_lifetime.py
+```
+
+For Modal:
+
+```bash
+modal run my_submission/modal_eval.py --mode preflight
+modal run my_submission/modal_eval.py --mode memory
+```
+
+Only report measured peak-memory reduction after both implementations pass the same correctness cases and actual CUDA measurements are recorded with identical inputs, shapes, dtype, warm-up, and allocator conditions.
+
+---
+
 ## Table of contents
 
 - [Project overview](#project-overview)
