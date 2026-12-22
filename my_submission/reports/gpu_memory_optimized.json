@@ -66,5 +66,31 @@
     "outcome": "PENDING; zero A/B correctness cases and zero measurements",
     "log": "gpu_memory_lifetime_execution.log",
     "report": "gdn_prefill_memory_lifetime.json"
+  },
+  "latest_attempt": {
+    "date": "2026-12-22",
+    "local_preflight": "BLOCKED",
+    "local_gpu": "NVIDIA GeForce RTX 3050 A Laptop GPU, 4094 MiB; not an L4",
+    "software": {
+      "python": "3.13.1",
+      "pytorch": "2.7.0+cpu",
+      "cuda_available": false,
+      "triton_available": false,
+      "nvcc_available": false
+    },
+    "checkpoint_available": true,
+    "memory_benchmark": {
+      "status": "PENDING",
+      "correctness_cases_run": 0,
+      "measurements": 0,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null,
+      "latency_ms": null
+    },
+    "modal_preflight": {
+      "status": "BLOCKED_BEFORE_FUNCTION_START",
+      "reason": "Modal requires a payment method to use L4 GPU functions."
+    },
+    "pytest": "51 passed, 1 skipped (GPU-only test)"
   }
 }

@@ -41,3 +41,20 @@ Linux environment with an NVIDIA L4, then run the correctness-gated
 `benchmark_gdn_memory_lifetime.py` A/B and per-component/full-backbone matrix.
 Record warm-up and steady-state peaks separately. Only compare reductions for
 matching shapes, dtypes, live inputs, and allocator conditions.
+
+## Latest verification attempt (2026-12-22)
+
+The local preflight again found the RTX 3050 Laptop GPU (4094 MiB), Python
+3.13.1, PyTorch 2.7.0+cpu, no CUDA runtime, Triton, or `nvcc`; the model
+checkpoint is present. The correctness-gated memory runner therefore returned
+`PENDING` with zero correctness cases and zero memory or latency measurements.
+The requested Modal L4 preflight was attempted, but Modal rejected the L4
+function before it started because a payment method is required. No remote GPU
+work was run. The complete local pytest suite passed: 51 passed, 1 GPU-only
+test skipped.
+
+Accordingly, baseline and optimized peak allocated/reserved memory, memory
+reduction, numerical equivalence on GPU, and latency comparison remain
+**unmeasured**. The pre-existing JSON evidence is retained; the current
+attempt is recorded additively in `gpu_memory_baseline.json` and
+`gpu_memory_optimized.json`.

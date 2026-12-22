@@ -71,3 +71,20 @@ python evaluate.py my_submission --e2e-only --quick
 ```
 
 Use the full (non-`--quick`) timing schedule for final comparisons. No Modal jobs are started by these commands.
+
+## Latest verification attempt (2026-12-22)
+
+The local preflight confirms the checkpoint is present, but this Windows host
+has an RTX 3050 Laptop GPU (4094 MiB), Python 3.13.1, and CPU-only PyTorch
+2.7.0; CUDA, Triton, and `nvcc` are unavailable. The requested prefill A/B
+runner consequently returned `PENDING`: no correctness cases or GPU
+measurements ran. The Modal L4 preflight was also attempted and rejected
+before the function started because Modal requires a payment method for L4
+GPU functions. The full local pytest suite passed (51 passed, 1 GPU-only test
+skipped).
+
+No production kernel code was changed in this attempt. Baseline/optimized
+peak VRAM, memory reduction, GPU numerical correctness, and latency remain
+**unmeasured**. Existing measurements were not overwritten; latest
+environment and attempt details are recorded additively in the baseline and
+optimized JSON reports and in `reports/gpu_memory_comparison.md`.
