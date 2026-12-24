@@ -16,9 +16,20 @@ def load_weights(path: str | None = None, device="cuda", dtype=torch.bfloat16) -
     the gated-norm weight, which are stored in fp32 in the checkpoint). The LM head is tied to embed_tokens."""
     path = path or model_path()
     weights = {}
-    for fn in sorted(f for f in os.listdir(path) if f.endswith(".safetensors")):
+    shards = sorted(f for f in os.listdir(path) if f.endswith(".safetensors"))
+    if not shards:
+        raise FileNotFoundError(f"No safetensors weight shards found in checkpoint directory: {path}")
+    target_device = torch.device(device)
+    if target_device.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError(f"CUDA device {target_device} was requested, but CUDA is unavailable")
+    for fn in shards:
         with safe_open(os.path.join(path, fn), "pt", device="cpu") as f:
             for key in f.keys():
                 if key.startswith(PREFIX):
-                    weights[key[len(PREFIX):]] = f.get_tensor(key).to(device=device, dtype=dtype)
+                    name = key[len(PREFIX):]
+                    if name in weights:
+                        raise ValueError(f"Duplicate text-model weight {name!r} across checkpoint shards")
+                    weights[name] = f.get_tensor(key).to(device=target_device, dtype=dtype)
+    if not weights:
+        raise ValueError(f"No text-model weights with prefix {PREFIX!r} found in checkpoint: {path}")
     return weights

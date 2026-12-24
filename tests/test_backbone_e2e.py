@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import unittest
 from types import SimpleNamespace
 
@@ -11,6 +13,10 @@ from scripts.validate_backbone_e2e import (
     expected_batch_count,
     run_backbone_pair,
 )
+from gdnbench.settings import E2E_LIMITS
+
+
+DEV_TEST_SET = Path(__file__).resolve().parents[1] / "data" / "dev_test_set.json"
 
 
 class MockBackbone:
@@ -93,6 +99,23 @@ class BackboneE2ETests(unittest.TestCase):
 
     def test_default_evaluator_set_contains_fourteen_batches(self):
         self.assertEqual(expected_batch_count(), 14)
+
+    def test_development_batches_match_official_input_limits(self):
+        with open(DEV_TEST_SET, encoding="utf-8") as stream:
+            batches = json.load(stream)["batches"]
+        self.assertEqual(len(batches), 14)
+        for index, batch in enumerate(batches):
+            prompt = batch["prompt"]
+            continuation = batch["continuation"]
+            self.assertTrue(prompt, f"batch {index} has no prompt rows")
+            self.assertEqual(len(prompt), len(continuation), f"batch {index} batch-size mismatch")
+            self.assertTrue(all(len(row) == len(prompt[0]) for row in prompt))
+            self.assertTrue(all(len(row) == len(continuation[0]) for row in continuation))
+            self.assertGreater(len(prompt[0]), 0)
+            self.assertLessEqual(len(prompt[0]), E2E_LIMITS["max_prompt"])
+            self.assertGreater(len(continuation[0]), 0)
+            self.assertLessEqual(len(continuation[0]), E2E_LIMITS["max_decode_steps"])
+            self.assertLessEqual(len(prompt), E2E_LIMITS["max_batch"])
 
     def test_reference_custom_prefill_and_single_decode(self):
         prompt = torch.tensor([[1, 2]])

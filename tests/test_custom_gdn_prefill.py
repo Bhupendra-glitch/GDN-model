@@ -1,7 +1,4 @@
-import importlib.util
-import sys
 from pathlib import Path
-from types import ModuleType
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -11,7 +8,7 @@ import torch
 from gdnbench import reference
 from gdnbench.backbone import SlotBackbone
 from gdnbench.model import Qwen35
-from gdnbench.slots import Slots
+from gdnbench.slots import Slots, load_submission
 from my_submission.custom_gdn_prefill import CustomGDNModel
 
 
@@ -52,35 +49,7 @@ class CustomGDNPrefillTests(unittest.TestCase):
     @staticmethod
     def _load_backbone_class():
         submission_dir = Path(__file__).resolve().parents[1] / "my_submission"
-        kernels = ModuleType("kernels")
-        kernels.__path__ = []
-        fake_modules = {
-            "kernels": kernels,
-            "custom_gdn_prefill": sys.modules[CustomGDNModel.__module__],
-        }
-        slot_functions = {
-            "gated_rmsnorm": reference.gated_rmsnorm,
-            "conv1d_decode": reference.conv1d_decode,
-            "conv1d_prefill": reference.conv1d_prefill,
-            "gdn_decode": reference.gdn_decode,
-            "gdn_prefill": reference.gdn_prefill,
-        }
-        for name, function in slot_functions.items():
-            module = ModuleType(f"kernels.{name}")
-            setattr(module, name, function)
-            fake_modules[f"kernels.{name}"] = module
-
-        spec = importlib.util.spec_from_file_location(
-            "test_submission_solution", submission_dir / "solution.py"
-        )
-        module = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, fake_modules):
-            sys.path.insert(0, str(submission_dir))
-            try:
-                spec.loader.exec_module(module)
-            finally:
-                sys.path.remove(str(submission_dir))
-        return module.Backbone
+        return load_submission(str(submission_dir)).backbone
 
     def test_prefill_branch_matches_qwen35_and_populates_state(self):
         reference_cache = self._cache()
@@ -176,6 +145,27 @@ class CustomGDNPrefillTests(unittest.TestCase):
             "layers.1.self_attn.q_norm.weight": torch.randn(hidden, dtype=torch.bfloat16),
             "layers.1.self_attn.k_norm.weight": torch.randn(hidden, dtype=torch.bfloat16),
         }
+        missing = dict(weights)
+        del missing["layers.0.linear_attn.in_proj_qkv.weight"]
+        with self.assertRaisesRegex(ValueError, "missing"):
+            Qwen35(missing, dims)
+        unexpected = dict(weights)
+        unexpected["layers.0.unexpected.weight"] = torch.empty(1, dtype=torch.bfloat16)
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            Qwen35(unexpected, dims)
+        wrong_shape = dict(weights)
+        wrong_shape["layers.0.linear_attn.in_proj_qkv.weight"] = torch.empty(
+            1, dtype=torch.bfloat16
+        )
+        with self.assertRaisesRegex(ValueError, "in_proj_qkv.weight.*shape"):
+            Qwen35(wrong_shape, dims)
+        mixed_projection_dtype = dict(weights)
+        mixed_projection_dtype["layers.0.linear_attn.in_proj_z.weight"] = (
+            weights["layers.0.linear_attn.in_proj_z.weight"].float()
+        )
+        with self.assertRaisesRegex(ValueError, "in_proj_z.weight.*dtype"):
+            Qwen35(mixed_projection_dtype, dims)
+
         reference_model = Qwen35(weights, dims)
         custom_model = CustomGDNModel(weights, dims)
         reference_cache = reference_model.new_cache(batch=2, max_len=6)
@@ -199,8 +189,15 @@ class CustomGDNPrefillTests(unittest.TestCase):
 
         backbone = self._load_backbone_class()(weights, dims)
         self.assertIsInstance(backbone, SlotBackbone)
-        self.assertIsInstance(backbone.model, CustomGDNModel)
+        self.assertIsInstance(backbone.model, Qwen35)
+        self.assertEqual(backbone.model.__class__.__name__, "CustomGDNModel")
         self.assertIsNone(backbone.cache)
+        with self.assertRaisesRegex(RuntimeError, "before prefill"):
+            backbone.decode(torch.tensor([1, 2]))
+        with self.assertRaisesRegex(ValueError, "max_len"):
+            backbone.prefill(prompt, max_len=2)
+        with self.assertRaisesRegex(TypeError, "torch.int64"):
+            backbone.prefill(prompt.float(), max_len=6)
 
         public_reference = Qwen35(weights, dims)
         public_reference_cache = public_reference.new_cache(batch=2, max_len=6)
@@ -209,12 +206,19 @@ class CustomGDNPrefillTests(unittest.TestCase):
         self.assertEqual(tuple(actual.shape), (2, vocab))
         self.assertEqual(actual.dtype, weights["embed_tokens.weight"].dtype)
         self.assertTrue(torch.equal(actual, expected))
+        self.assertTrue(torch.isfinite(actual.float()).all())
         self.assertEqual(backbone.cache.length, 3)
         self.assertEqual(backbone.cache.max_len, 6)
         self.assertTrue(torch.equal(backbone.cache.conv[0], public_reference_cache.conv[0]))
         self.assertTrue(torch.equal(backbone.cache.ssm[0], public_reference_cache.ssm[0]))
         self.assertTrue(torch.equal(backbone.cache.k[1], public_reference_cache.k[1]))
         self.assertTrue(torch.equal(backbone.cache.v[1], public_reference_cache.v[1]))
+        with self.assertRaisesRegex(ValueError, "decode batch"):
+            backbone.decode(torch.tensor([7]))
+        with self.assertRaisesRegex(ValueError, "exactly one token"):
+            backbone.model.forward(
+                torch.tensor([[7, 8], [9, 10]]), backbone.cache, self.slots
+            )
 
         for token in (torch.tensor([7, 8]), torch.tensor([9, 10]), torch.tensor([11, 12])):
             expected = public_reference.forward(token[:, None], public_reference_cache, self.slots)[:, -1]
@@ -222,11 +226,14 @@ class CustomGDNPrefillTests(unittest.TestCase):
             self.assertEqual(tuple(actual.shape), (2, vocab))
             self.assertEqual(actual.dtype, weights["embed_tokens.weight"].dtype)
             self.assertTrue(torch.equal(actual, expected))
+            self.assertTrue(torch.isfinite(actual.float()).all())
             self.assertEqual(backbone.cache.length, public_reference_cache.length)
             self.assertTrue(torch.equal(backbone.cache.conv[0], public_reference_cache.conv[0]))
             self.assertTrue(torch.equal(backbone.cache.ssm[0], public_reference_cache.ssm[0]))
             self.assertTrue(torch.equal(backbone.cache.k[1], public_reference_cache.k[1]))
             self.assertTrue(torch.equal(backbone.cache.v[1], public_reference_cache.v[1]))
+        with self.assertRaisesRegex(ValueError, "beyond max_len"):
+            backbone.decode(torch.tensor([7, 8]))
 
         old_cache = backbone.cache
         short_prompt = prompt[:1, :2]

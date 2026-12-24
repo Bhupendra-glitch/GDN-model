@@ -12,11 +12,7 @@ class CustomGDNModel(Qwen35):
     @torch.no_grad()
     def forward(self, ids, cache, slots, all_logits=False):
         d = self.dims
-        B, T = ids.shape
-        pos0 = cache.length
-        decode = pos0 > 0
-        assert not decode or T == 1, "decode steps take exactly one token per sequence"
-        assert pos0 + T <= cache.max_len
+        B, T, pos0, decode = self._validate_forward_inputs(ids, cache)
 
         h = F.embedding(ids, self.embed)
         pos = torch.arange(pos0, pos0 + T, device=self.device, dtype=torch.float)

@@ -42,10 +42,20 @@ def load_submission(path: str) -> Submission:
     solution = os.path.join(path, "solution.py") if os.path.isdir(path) else path
     if not os.path.exists(solution):
         raise FileNotFoundError(f"no solution.py at {path}")
-    sys.path.insert(0, os.path.dirname(solution))           # so solution.py can import files next to it
+    submission_dir = os.path.dirname(solution)
+    sys.path.insert(0, submission_dir)                      # so solution.py can import files next to it
     spec = importlib.util.spec_from_file_location("submission_solution", solution)
+    if spec is None or spec.loader is None:
+        sys.path.pop(0)
+        raise ImportError(f"could not create an import loader for {solution}")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        if sys.path and sys.path[0] == submission_dir:
+            sys.path.pop(0)
+        else:
+            sys.path.remove(submission_dir)
     missing = [name for name in SLOT_NAMES if not callable(getattr(module, name, None))]
     if missing:
         raise ValueError(f"{solution} must define all five kernel functions; missing: {', '.join(missing)}. "

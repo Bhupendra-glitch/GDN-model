@@ -10,6 +10,7 @@ Gated DeltaNet layer (one of 18):
     decode:  qkv = conv1d_decode(qkv, conv_state, conv_w);   o = gdn_decode(qkv, a, b, A_log, dt_bias, ssm_state)
     y = gated_rmsnorm(o, z, norm_w, eps);  out = out_proj(y)
 """
+import math
 from dataclasses import dataclass, field
 
 import torch
@@ -17,6 +18,141 @@ import torch.nn.functional as F
 
 from .config import Dims, load_dims, model_path
 from .weights import load_weights
+
+
+def _expected_weight_shapes(dims: Dims) -> dict[str, tuple[int, ...]]:
+    shapes = {
+        "embed_tokens.weight": (dims.vocab, dims.hidden),
+        "norm.weight": (dims.hidden,),
+    }
+    for i, layer_type in enumerate(dims.layer_types):
+        prefix = f"layers.{i}."
+        shapes.update({
+            prefix + "input_layernorm.weight": (dims.hidden,),
+            prefix + "post_attention_layernorm.weight": (dims.hidden,),
+            prefix + "mlp.gate_proj.weight": (dims.intermediate, dims.hidden),
+            prefix + "mlp.up_proj.weight": (dims.intermediate, dims.hidden),
+            prefix + "mlp.down_proj.weight": (dims.hidden, dims.intermediate),
+        })
+        if layer_type == "linear_attention":
+            linear = prefix + "linear_attn."
+            channels = dims.conv_dim
+            shapes.update({
+                linear + "in_proj_qkv.weight": (channels, dims.hidden),
+                linear + "in_proj_z.weight": (dims.lin_heads * dims.lin_dv, dims.hidden),
+                linear + "in_proj_b.weight": (dims.lin_heads, dims.hidden),
+                linear + "in_proj_a.weight": (dims.lin_heads, dims.hidden),
+                linear + "out_proj.weight": (dims.hidden, dims.lin_heads * dims.lin_dv),
+                linear + "conv1d.weight": (channels, 1, dims.conv_k),
+                linear + "A_log": (dims.lin_heads,),
+                linear + "dt_bias": (dims.lin_heads,),
+                linear + "norm.weight": (dims.lin_dv,),
+            })
+        else:
+            attention = prefix + "self_attn."
+            shapes.update({
+                attention + "q_proj.weight": (2 * dims.n_heads * dims.head_dim, dims.hidden),
+                attention + "k_proj.weight": (dims.n_kv_heads * dims.head_dim, dims.hidden),
+                attention + "v_proj.weight": (dims.n_kv_heads * dims.head_dim, dims.hidden),
+                attention + "o_proj.weight": (dims.hidden, dims.n_heads * dims.head_dim),
+                attention + "q_norm.weight": (dims.head_dim,),
+                attention + "k_norm.weight": (dims.head_dim,),
+            })
+    return shapes
+
+
+def _validate_model_weights(weights: dict, dims: Dims) -> None:
+    if not isinstance(weights, dict):
+        raise TypeError("weights must be a dictionary of named tensors")
+    if dims.n_layers != len(dims.layer_types):
+        raise ValueError(
+            f"layer_types has {len(dims.layer_types)} entries, expected {dims.n_layers}"
+        )
+    if any(not isinstance(layer_type, str) for layer_type in dims.layer_types):
+        raise ValueError("layer_types entries must be strings")
+    unsupported = sorted(set(dims.layer_types) - {"linear_attention", "full_attention"})
+    if unsupported:
+        raise ValueError(f"Unsupported layer types: {', '.join(unsupported)}")
+    positive_dims = {
+        "hidden": dims.hidden,
+        "n_layers": dims.n_layers,
+        "vocab": dims.vocab,
+        "intermediate": dims.intermediate,
+        "n_heads": dims.n_heads,
+        "n_kv_heads": dims.n_kv_heads,
+        "head_dim": dims.head_dim,
+        "lin_heads": dims.lin_heads,
+        "lin_dk": dims.lin_dk,
+        "lin_dv": dims.lin_dv,
+        "conv_k": dims.conv_k,
+    }
+    invalid_dims = [name for name, value in positive_dims.items() if value <= 0]
+    if invalid_dims:
+        raise ValueError(f"Model dimensions must be positive: {', '.join(invalid_dims)}")
+    if dims.n_heads % dims.n_kv_heads:
+        raise ValueError("n_heads must be divisible by n_kv_heads")
+    if dims.lin_dk != dims.lin_dv:
+        raise ValueError("Qwen35 GDN slots require equal linear key and value head dimensions")
+    if dims.rotary_dim <= 0 or dims.rotary_dim > dims.head_dim or dims.rotary_dim % 2:
+        raise ValueError("rotary_dim must be positive, even, and no greater than head_dim")
+    if (
+        not math.isfinite(dims.eps)
+        or not math.isfinite(dims.rope_theta)
+        or dims.eps <= 0
+        or dims.rope_theta <= 0
+    ):
+        raise ValueError("eps and rope_theta must be finite and positive")
+
+    expected = _expected_weight_shapes(dims)
+    actual = set(weights)
+    missing = sorted(expected.keys() - actual)
+    unexpected = sorted(actual - expected.keys())
+    if missing or unexpected:
+        details = []
+        if missing:
+            details.append(f"missing: {', '.join(missing)}")
+        if unexpected:
+            details.append(f"unexpected: {', '.join(unexpected)}")
+        raise ValueError("Model weight mapping mismatch (" + "; ".join(details) + ")")
+
+    embedding = weights["embed_tokens.weight"]
+    if not isinstance(embedding, torch.Tensor):
+        raise TypeError("Model weight 'embed_tokens.weight' must be a tensor")
+    projection_weights = {"embed_tokens.weight"}
+    for i, layer_type in enumerate(dims.layer_types):
+        prefix = f"layers.{i}."
+        projection_weights.update({
+            prefix + "mlp.gate_proj.weight",
+            prefix + "mlp.up_proj.weight",
+            prefix + "mlp.down_proj.weight",
+        })
+        attention = prefix + ("linear_attn." if layer_type == "linear_attention" else "self_attn.")
+        names = (
+            ("in_proj_qkv.weight", "in_proj_z.weight", "in_proj_b.weight",
+             "in_proj_a.weight", "out_proj.weight")
+            if layer_type == "linear_attention"
+            else ("q_proj.weight", "k_proj.weight", "v_proj.weight", "o_proj.weight")
+        )
+        projection_weights.update(attention + name for name in names)
+
+    for name, expected_shape in expected.items():
+        tensor = weights[name]
+        if not isinstance(tensor, torch.Tensor):
+            raise TypeError(f"Model weight {name!r} must be a tensor")
+        if tuple(tensor.shape) != expected_shape:
+            raise ValueError(
+                f"Model weight {name!r} has shape {tuple(tensor.shape)}, expected {expected_shape}"
+            )
+        if tensor.device != embedding.device:
+            raise ValueError(
+                f"Model weight {name!r} is on {tensor.device}, expected {embedding.device}"
+            )
+        if not tensor.is_floating_point():
+            raise ValueError(f"Model weight {name!r} must use a floating-point dtype")
+        if name in projection_weights and tensor.dtype != embedding.dtype:
+            raise ValueError(
+                f"Projection weight {name!r} has dtype {tensor.dtype}, expected {embedding.dtype}"
+            )
 
 
 def rmsnorm_zc(x, w, eps):
@@ -46,6 +182,7 @@ class Qwen35:
     def __init__(self, weights: dict, dims: Dims):
         """weights: {name: tensor} as returned by gdnbench.weights.load_weights (the tensors are used, not copied)."""
         W, d = weights, dims
+        _validate_model_weights(W, d)
         self.dims = dims
         self.device, self.dtype = W["embed_tokens.weight"].device, W["embed_tokens.weight"].dtype
         self.embed = W["embed_tokens.weight"]
@@ -73,10 +210,19 @@ class Qwen35:
     @classmethod
     def from_pretrained(cls, path: str | None = None, device="cuda", dtype=torch.bfloat16):
         path = path or model_path()
-        return cls(load_weights(path, device, dtype), load_dims(path))
+        dims = load_dims(path)
+        return cls(load_weights(path, device, dtype), dims)
 
     # ------------------------------------------------------------------ cache
     def new_cache(self, batch: int, max_len: int) -> Cache:
+        if not isinstance(batch, int) or isinstance(batch, bool):
+            raise TypeError(f"batch must be an integer, got {type(batch).__name__}")
+        if not isinstance(max_len, int) or isinstance(max_len, bool):
+            raise TypeError(f"max_len must be an integer, got {type(max_len).__name__}")
+        if batch <= 0:
+            raise ValueError(f"batch must be positive, got {batch}")
+        if max_len <= 0:
+            raise ValueError(f"max_len must be positive, got {max_len}")
         d = self.dims
         c = Cache(batch=batch, max_len=max_len)
         for i in d.attn_layers:
@@ -84,17 +230,43 @@ class Qwen35:
             c.v[i] = torch.zeros_like(c.k[i])
         return c
 
+    def _validate_forward_inputs(self, ids: torch.Tensor, cache: Cache):
+        if not isinstance(ids, torch.Tensor) or ids.ndim != 2:
+            shape = getattr(ids, "shape", type(ids))
+            raise ValueError(f"input_ids must have shape [B, T], got {shape}")
+        if ids.dtype != torch.int64:
+            raise TypeError(f"input_ids must use torch.int64, got {ids.dtype}")
+        if ids.device != self.device:
+            raise ValueError(f"input_ids are on {ids.device}, but model weights are on {self.device}")
+        B, T = ids.shape
+        if B <= 0 or T <= 0:
+            raise ValueError(f"input_ids batch and sequence dimensions must be positive, got {(B, T)}")
+        if cache is None:
+            raise ValueError("cache is required; create one with new_cache()")
+        if not isinstance(cache, Cache):
+            raise TypeError(f"cache must be a gdnbench.model.Cache, got {type(cache).__name__}")
+        if cache.batch != B:
+            raise ValueError(f"cache batch is {cache.batch}, but input batch is {B}")
+        if cache.max_len <= 0 or cache.length < 0 or cache.length > cache.max_len:
+            raise ValueError(
+                f"invalid cache bounds: length={cache.length}, max_len={cache.max_len}"
+            )
+        decode = cache.length > 0
+        if decode and T != 1:
+            raise ValueError("decode calls must contain exactly one token per sequence")
+        if cache.length + T > cache.max_len:
+            raise ValueError(
+                f"input extends cache to {cache.length + T}, beyond max_len={cache.max_len}"
+            )
+        return B, T, cache.length, decode
+
     # ------------------------------------------------------------------ forward
     @torch.no_grad()
     def forward(self, ids: torch.Tensor, cache: Cache, slots, all_logits: bool = False) -> torch.Tensor:
         """ids [B, T]. First call on a cache = prefill (any T); later calls = decode (T must be 1).
         Returns logits [B, T, vocab] if all_logits else [B, 1, vocab] (last position)."""
         d = self.dims
-        B, T = ids.shape
-        pos0 = cache.length
-        decode = pos0 > 0
-        assert not decode or T == 1, "decode steps take exactly one token per sequence"
-        assert pos0 + T <= cache.max_len
+        B, T, pos0, decode = self._validate_forward_inputs(ids, cache)
         h = F.embedding(ids, self.embed)
         pos = torch.arange(pos0, pos0 + T, device=self.device, dtype=torch.float)
         freqs = pos[:, None] * self.inv_freq[None]
