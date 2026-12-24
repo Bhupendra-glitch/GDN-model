@@ -1,0 +1,388 @@
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton."
+  ],
+  "cases": [
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "e2e:prefill_b1_t4096",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "correctness_thresholds": {
+          "mean_kl_maximum": 0.01,
+          "top1_agreement_minimum": 0.98
+        },
+        "measurement_repetitions": 11,
+        "official_scenario": {
+          "batch": 1,
+          "kind": "prefill",
+          "name": "prefill_b1_t4096",
+          "prompt": 4096
+        },
+        "paired_decode_rounds": 3,
+        "quick_mode": false,
+        "timing_rounds": 11,
+        "timing_rounds_source": "gdnbench.settings.E2E_ROUNDS"
+      },
+      "dtype": "token_ids=torch.int64; model weights/activations=torch.bfloat16",
+      "input_dimensions": {
+        "decode_token_ids": null,
+        "prompt_token_ids": [
+          1,
+          4096
+        ]
+      },
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 4096,
+      "scenario": "prefill_b1_t4096",
+      "sequence_length": 4096,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 8,
+      "case_id": "e2e:prefill_b8_t512",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "correctness_thresholds": {
+          "mean_kl_maximum": 0.01,
+          "top1_agreement_minimum": 0.98
+        },
+        "measurement_repetitions": 11,
+        "official_scenario": {
+          "batch": 8,
+          "kind": "prefill",
+          "name": "prefill_b8_t512",
+          "prompt": 512
+        },
+        "paired_decode_rounds": 3,
+        "quick_mode": false,
+        "timing_rounds": 11,
+        "timing_rounds_source": "gdnbench.settings.E2E_ROUNDS"
+      },
+      "dtype": "token_ids=torch.int64; model weights/activations=torch.bfloat16",
+      "input_dimensions": {
+        "decode_token_ids": null,
+        "prompt_token_ids": [
+          8,
+          512
+        ]
+      },
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 4096,
+      "scenario": "prefill_b8_t512",
+      "sequence_length": 512,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "e2e:decode_b1_ctx512",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "correctness_thresholds": {
+          "mean_kl_maximum": 0.01,
+          "top1_agreement_minimum": 0.98
+        },
+        "measurement_repetitions": 96,
+        "official_scenario": {
+          "batch": 1,
+          "kind": "decode",
+          "name": "decode_b1_ctx512",
+          "prompt": 512,
+          "steps": 32
+        },
+        "paired_decode_rounds": 3,
+        "quick_mode": false,
+        "timing_rounds": 11,
+        "timing_rounds_source": "gdnbench.settings.E2E_ROUNDS"
+      },
+      "dtype": "token_ids=torch.int64; model weights/activations=torch.bfloat16",
+      "input_dimensions": {
+        "decode_token_ids": [
+          1,
+          32
+        ],
+        "prompt_token_ids": [
+          1,
+          512
+        ]
+      },
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 1,
+      "scenario": "decode_b1_ctx512",
+      "sequence_length": 512,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 32,
+      "case_id": "e2e:decode_b32_ctx256",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "correctness_thresholds": {
+          "mean_kl_maximum": 0.01,
+          "top1_agreement_minimum": 0.98
+        },
+        "measurement_repetitions": 96,
+        "official_scenario": {
+          "batch": 32,
+          "kind": "decode",
+          "name": "decode_b32_ctx256",
+          "prompt": 256,
+          "steps": 32
+        },
+        "paired_decode_rounds": 3,
+        "quick_mode": false,
+        "timing_rounds": 11,
+        "timing_rounds_source": "gdnbench.settings.E2E_ROUNDS"
+      },
+      "dtype": "token_ids=torch.int64; model weights/activations=torch.bfloat16",
+      "input_dimensions": {
+        "decode_token_ids": [
+          32,
+          32
+        ],
+        "prompt_token_ids": [
+          32,
+          256
+        ]
+      },
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 32,
+      "scenario": "decode_b32_ctx256",
+      "sequence_length": 256,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    }
+  ],
+  "configuration": {
+    "quick_mode": false,
+    "submission": "C:\\Users\\Bhupendra Kumar Sahu\\Downloads\\GPU Inference Optimisation Track-20261206T170215Z-1-001\\GPU Inference Optimisation Track\\IICPC AI Hackathon Kernel Optimization\\gdn_kernel_challenge\\my_submission"
+  },
+  "data_origin": "not_measured",
+  "environment": {
+    "compute_capability": "8.9",
+    "cuda_toolkit_version": null,
+    "cuda_version": null,
+    "gpu_memory_bytes": 4292870144,
+    "hardware_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "python_version": "3.13.1",
+    "pytorch_version": "2.7.0+cpu",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton_version": null
+  },
+  "error": null,
+  "generated_at_utc": "2026-12-24T20:51:35.722185Z",
+  "git": {
+    "branch": "main",
+    "commit_sha": "2dec5dc44e01adb157d9493f95e2f6395a6d8cdd",
+    "worktree_dirty": true
+  },
+  "result_type": "e2e",
+  "run_id": "263582",
+  "schema_version": 1,
+  "status": "BLOCKED"
+}

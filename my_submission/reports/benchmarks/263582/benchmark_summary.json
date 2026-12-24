@@ -1,0 +1,66 @@
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton."
+  ],
+  "categories": {
+    "e2e": {
+      "blocked": 1,
+      "failed": 0,
+      "passed": 0,
+      "pending": 4,
+      "result_file": "e2e_benchmark_results.json",
+      "skipped": 0,
+      "status": "BLOCKED",
+      "total_cases": 4
+    },
+    "kernel": {
+      "blocked": 1,
+      "failed": 0,
+      "passed": 0,
+      "pending": 16,
+      "result_file": "kernel_benchmark_results.json",
+      "skipped": 0,
+      "status": "BLOCKED",
+      "total_cases": 16
+    },
+    "memory": {
+      "blocked": 1,
+      "failed": 0,
+      "passed": 0,
+      "pending": 3,
+      "result_file": "memory_benchmark_results.json",
+      "skipped": 0,
+      "status": "BLOCKED",
+      "total_cases": 3
+    }
+  },
+  "data_origin": "not_measured",
+  "environment": {
+    "compute_capability": "8.9",
+    "cuda_toolkit_version": null,
+    "cuda_version": null,
+    "gpu_memory_bytes": 4292870144,
+    "hardware_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "python_version": "3.13.1",
+    "pytorch_version": "2.7.0+cpu",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton_version": null
+  },
+  "generated_at_utc": "2026-12-24T20:51:35.740573Z",
+  "git": {
+    "branch": "main",
+    "commit_sha": "2dec5dc44e01adb157d9493f95e2f6395a6d8cdd",
+    "worktree_dirty": true
+  },
+  "limitations": [
+    "Only the official four E2E scenarios in gdnbench.settings.E2E_SCENARIOS are benchmarked.",
+    "The standalone memory-lifetime suite covers GDN prefill; kernel and E2E results also include their runner-provided peak-memory measurements.",
+    "A blocked or skipped case has null measurements; it is never represented by zero."
+  ],
+  "result_type": "summary",
+  "run_id": "263582",
+  "schema_version": 1,
+  "status": "BLOCKED"
+}

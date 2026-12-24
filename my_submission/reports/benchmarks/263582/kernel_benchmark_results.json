@@ -1,0 +1,1731 @@
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton."
+  ],
+  "cases": [
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "gdn_prefill:1x4096",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gdn_prefill.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          1,
+          4096
+        ],
+        "shape_key": "1x4096",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/gates/A_log/dt_bias=torch.bfloat16; state_output=torch.float32",
+      "input_dimensions": {
+        "A_log": [
+          16
+        ],
+        "activations": [
+          1,
+          4096,
+          6144
+        ],
+        "beta": [
+          1,
+          4096,
+          16
+        ],
+        "decay": [
+          1,
+          4096,
+          16
+        ],
+        "dt_bias": [
+          16
+        ],
+        "state_output": [
+          1,
+          16,
+          128,
+          128
+        ]
+      },
+      "kernel": "gdn_prefill",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 4096,
+      "sequence_length": 4096,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 4,
+      "case_id": "gdn_prefill:4x2048",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gdn_prefill.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          4,
+          2048
+        ],
+        "shape_key": "4x2048",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/gates/A_log/dt_bias=torch.bfloat16; state_output=torch.float32",
+      "input_dimensions": {
+        "A_log": [
+          16
+        ],
+        "activations": [
+          4,
+          2048,
+          6144
+        ],
+        "beta": [
+          4,
+          2048,
+          16
+        ],
+        "decay": [
+          4,
+          2048,
+          16
+        ],
+        "dt_bias": [
+          16
+        ],
+        "state_output": [
+          4,
+          16,
+          128,
+          128
+        ]
+      },
+      "kernel": "gdn_prefill",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 8192,
+      "sequence_length": 2048,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "gdn_prefill:1x16384",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gdn_prefill.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          1,
+          16384
+        ],
+        "shape_key": "1x16384",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/gates/A_log/dt_bias=torch.bfloat16; state_output=torch.float32",
+      "input_dimensions": {
+        "A_log": [
+          16
+        ],
+        "activations": [
+          1,
+          16384,
+          6144
+        ],
+        "beta": [
+          1,
+          16384,
+          16
+        ],
+        "decay": [
+          1,
+          16384,
+          16
+        ],
+        "dt_bias": [
+          16
+        ],
+        "state_output": [
+          1,
+          16,
+          128,
+          128
+        ]
+      },
+      "kernel": "gdn_prefill",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 16384,
+      "sequence_length": 16384,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "gdn_decode:1",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gdn_decode.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          1
+        ],
+        "shape_key": "1",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/gates=torch.bfloat16; recurrent_state=torch.float32",
+      "input_dimensions": {
+        "activation": [
+          1,
+          6144
+        ],
+        "beta": [
+          1,
+          16
+        ],
+        "decay": [
+          1,
+          16
+        ],
+        "recurrent_state": [
+          1,
+          16,
+          128,
+          128
+        ]
+      },
+      "kernel": "gdn_decode",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 1,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "sequences"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 32,
+      "case_id": "gdn_decode:32",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gdn_decode.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          32
+        ],
+        "shape_key": "32",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/gates=torch.bfloat16; recurrent_state=torch.float32",
+      "input_dimensions": {
+        "activation": [
+          32,
+          6144
+        ],
+        "beta": [
+          32,
+          16
+        ],
+        "decay": [
+          32,
+          16
+        ],
+        "recurrent_state": [
+          32,
+          16,
+          128,
+          128
+        ]
+      },
+      "kernel": "gdn_decode",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 32,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "sequences"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 256,
+      "case_id": "gdn_decode:256",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gdn_decode.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          256
+        ],
+        "shape_key": "256",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/gates=torch.bfloat16; recurrent_state=torch.float32",
+      "input_dimensions": {
+        "activation": [
+          256,
+          6144
+        ],
+        "beta": [
+          256,
+          16
+        ],
+        "decay": [
+          256,
+          16
+        ],
+        "recurrent_state": [
+          256,
+          16,
+          128,
+          128
+        ]
+      },
+      "kernel": "gdn_decode",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 256,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "sequences"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": null,
+      "case_id": "gated_rmsnorm:16",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gated_rmsnorm.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          16
+        ],
+        "shape_key": "16",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "x/z/weight=torch.bfloat16",
+      "input_dimensions": {
+        "epsilon": 1e-06,
+        "weight": [
+          128
+        ],
+        "x": [
+          16,
+          128
+        ],
+        "z": [
+          16,
+          128
+        ]
+      },
+      "kernel": "gated_rmsnorm",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 16,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "rows"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": null,
+      "case_id": "gated_rmsnorm:4096",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gated_rmsnorm.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          4096
+        ],
+        "shape_key": "4096",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "x/z/weight=torch.bfloat16",
+      "input_dimensions": {
+        "epsilon": 1e-06,
+        "weight": [
+          128
+        ],
+        "x": [
+          4096,
+          128
+        ],
+        "z": [
+          4096,
+          128
+        ]
+      },
+      "kernel": "gated_rmsnorm",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 4096,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "rows"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": null,
+      "case_id": "gated_rmsnorm:65536",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gated_rmsnorm.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          65536
+        ],
+        "shape_key": "65536",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "x/z/weight=torch.bfloat16",
+      "input_dimensions": {
+        "epsilon": 1e-06,
+        "weight": [
+          128
+        ],
+        "x": [
+          65536,
+          128
+        ],
+        "z": [
+          65536,
+          128
+        ]
+      },
+      "kernel": "gated_rmsnorm",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 65536,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "rows"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": null,
+      "case_id": "gated_rmsnorm:262144",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/gated_rmsnorm.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          262144
+        ],
+        "shape_key": "262144",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "x/z/weight=torch.bfloat16",
+      "input_dimensions": {
+        "epsilon": 1e-06,
+        "weight": [
+          128
+        ],
+        "x": [
+          262144,
+          128
+        ],
+        "z": [
+          262144,
+          128
+        ]
+      },
+      "kernel": "gated_rmsnorm",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 262144,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "rows"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "conv1d_prefill:1x4096",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/conv1d_prefill.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          1,
+          4096
+        ],
+        "shape_key": "1x4096",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/conv_weight=torch.bfloat16",
+      "input_dimensions": {
+        "activations": [
+          1,
+          4096,
+          6144
+        ],
+        "conv_weight": [
+          6144,
+          4
+        ]
+      },
+      "kernel": "conv1d_prefill",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 4096,
+      "sequence_length": 4096,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 4,
+      "case_id": "conv1d_prefill:4x2048",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/conv1d_prefill.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          4,
+          2048
+        ],
+        "shape_key": "4x2048",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/conv_weight=torch.bfloat16",
+      "input_dimensions": {
+        "activations": [
+          4,
+          2048,
+          6144
+        ],
+        "conv_weight": [
+          6144,
+          4
+        ]
+      },
+      "kernel": "conv1d_prefill",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 8192,
+      "sequence_length": 2048,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "conv1d_prefill:1x16384",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/conv1d_prefill.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          1,
+          16384
+        ],
+        "shape_key": "1x16384",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/conv_weight=torch.bfloat16",
+      "input_dimensions": {
+        "activations": [
+          1,
+          16384,
+          6144
+        ],
+        "conv_weight": [
+          6144,
+          4
+        ]
+      },
+      "kernel": "conv1d_prefill",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 16384,
+      "sequence_length": 16384,
+      "status": "PENDING",
+      "throughput_unit": "tokens"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 1,
+      "case_id": "conv1d_decode:1",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/conv1d_decode.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          1
+        ],
+        "shape_key": "1",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/state/conv_weight=torch.bfloat16",
+      "input_dimensions": {
+        "activation": [
+          1,
+          6144
+        ],
+        "conv_state": [
+          1,
+          6144,
+          4
+        ],
+        "conv_weight": [
+          6144,
+          4
+        ]
+      },
+      "kernel": "conv1d_decode",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 1,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "sequences"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 32,
+      "case_id": "conv1d_decode:32",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/conv1d_decode.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          32
+        ],
+        "shape_key": "32",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/state/conv_weight=torch.bfloat16",
+      "input_dimensions": {
+        "activation": [
+          32,
+          6144
+        ],
+        "conv_state": [
+          32,
+          6144,
+          4
+        ],
+        "conv_weight": [
+          6144,
+          4
+        ]
+      },
+      "kernel": "conv1d_decode",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 32,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "sequences"
+    },
+    {
+      "baseline": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "batch_size": 256,
+      "case_id": "conv1d_decode:256",
+      "comparison": {
+        "latency_reduction_percent": null,
+        "speedup": null
+      },
+      "configuration": {
+        "launch_configuration_source": "my_submission/kernels/conv1d_decode.py",
+        "model_dimensions": {
+          "conv_channels": 6144,
+          "conv_kernel": 4,
+          "linear_heads": 16,
+          "linear_key_dim": 128,
+          "linear_value_dim": 128,
+          "model_hidden_size": 1024,
+          "rmsnorm_epsilon": 1e-06,
+          "rmsnorm_width": 128
+        },
+        "official_shape": [
+          256
+        ],
+        "shape_key": "256",
+        "timing": {
+          "estimate_calls_per_candidate": 3,
+          "maximum_repetitions": 600,
+          "minimum_repetitions": 10,
+          "mode": "full",
+          "target_seconds": 1.5,
+          "timing_method": "Interleaved CUDA events with L2 flush and GPU spin",
+          "warmup_calls_per_candidate": 2
+        }
+      },
+      "dtype": "activation/state/conv_weight=torch.bfloat16",
+      "input_dimensions": {
+        "activation": [
+          256,
+          6144
+        ],
+        "conv_state": [
+          256,
+          6144,
+          4
+        ],
+        "conv_weight": [
+          6144,
+          4
+        ]
+      },
+      "kernel": "conv1d_decode",
+      "optimized": {
+        "correctness_status": "PENDING",
+        "error": null,
+        "latency_ms": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "p95": null
+        },
+        "memory_bytes": {
+          "peak_allocated": null,
+          "peak_extra_allocated": null,
+          "peak_extra_reserved": null,
+          "peak_reserved": null
+        },
+        "memory_measurement_repetitions": null,
+        "repetitions": null,
+        "status": "PENDING",
+        "throughput": {
+          "unit": null,
+          "value": null
+        }
+      },
+      "processed_items": 256,
+      "sequence_length": null,
+      "status": "PENDING",
+      "throughput_unit": "sequences"
+    }
+  ],
+  "configuration": {
+    "quick_mode": false,
+    "submission": "C:\\Users\\Bhupendra Kumar Sahu\\Downloads\\GPU Inference Optimisation Track-20261206T170215Z-1-001\\GPU Inference Optimisation Track\\IICPC AI Hackathon Kernel Optimization\\gdn_kernel_challenge\\my_submission"
+  },
+  "data_origin": "not_measured",
+  "environment": {
+    "compute_capability": "8.9",
+    "cuda_toolkit_version": null,
+    "cuda_version": null,
+    "gpu_memory_bytes": 4292870144,
+    "hardware_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "python_version": "3.13.1",
+    "pytorch_version": "2.7.0+cpu",
+    "target_gpu": "NVIDIA L4 (24 GB)",
+    "target_gpu_match": false,
+    "triton_version": null
+  },
+  "error": null,
+  "generated_at_utc": "2026-12-24T20:51:35.722121Z",
+  "git": {
+    "branch": "main",
+    "commit_sha": "2dec5dc44e01adb157d9493f95e2f6395a6d8cdd",
+    "worktree_dirty": true
+  },
+  "result_type": "kernel",
+  "run_id": "263582",
+  "schema_version": 1,
+  "status": "BLOCKED"
+}
