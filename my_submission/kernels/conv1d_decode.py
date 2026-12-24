@@ -11,6 +11,8 @@ import torch
 import triton
 import triton.language as tl
 
+from gdnbench import reference
+
 
 @triton.jit
 def _conv1d_decode_k4_kernel(
@@ -122,7 +124,7 @@ def _conv1d_decode_generic_kernel(
         w = tl.load(W_ptr + c * K + j, mask=mask, other=0.0).to(tl.float32)
         acc += v.to(tl.float32) * w
     xv = tl.load(X_ptr + pid_b * C + c, mask=mask, other=0.0)
-    tl.store(s_base + K - 1, xv, mask=mask)
+    tl.store(s_base + K - 1, xv.to(S_ptr.dtype.element_ty), mask=mask)
     w_last = tl.load(W_ptr + c * K + K - 1, mask=mask, other=0.0).to(tl.float32)
     acc += xv.to(tl.float32) * w_last
     y = acc * tl.sigmoid(acc)
@@ -133,6 +135,14 @@ def conv1d_decode(x: torch.Tensor, conv_state: torch.Tensor, weight: torch.Tenso
     """Fused conv1d_decode with in-place state update."""
     B, C = x.shape
     K = weight.shape[1]
+    if (
+        not (x.is_cuda and conv_state.is_cuda and weight.is_cuda)
+        or not (x.is_contiguous() and conv_state.is_contiguous() and weight.is_contiguous())
+        or B <= 0
+        or C <= 0
+        or K <= 0
+    ):
+        return reference.conv1d_decode(x, conv_state, weight)
     y = torch.empty_like(x)
 
     if (

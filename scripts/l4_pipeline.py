@@ -234,19 +234,39 @@ def _cuda_triton_smoke_test(cuda_available, triton_available):
             values = tl.load(X_ptr + offsets, mask=offsets < N, other=0.0)
             tl.store(Y_ptr + offsets, values + 1.0, mask=offsets < N)
 
+        @triton.jit
+        def u64_bf16_bitcast_kernel(W_ptr, Out_ptr, C: tl.constexpr, BLOCK: tl.constexpr):
+            c = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+            mask = c < C
+            w_u64 = tl.load(W_ptr + c, mask=mask, other=0).to(tl.uint64)
+            w0 = (w_u64.to(tl.uint32) << 16).to(tl.float32, bitcast=True)
+            tl.store(Out_ptr + c, w0.to(Out_ptr.dtype.element_ty), mask=mask)
+
         size = 257
         x = torch.arange(size, device="cuda", dtype=torch.float32)
         y = torch.empty_like(x)
         add_one_kernel[(triton.cdiv(size, 128),)](x, y, size, BLOCK=128)
+
+        # Verify bf16 + uint64 view + bitcast=True used by conv1d_prefill/conv1d_decode
+        w_bf16 = torch.randn(32, 4, device="cuda", dtype=torch.bfloat16)
+        w_out = torch.empty(32, device="cuda", dtype=torch.bfloat16)
+        u64_bf16_bitcast_kernel[(1,)](w_bf16.view(torch.uint64).view(32), w_out, 32, BLOCK=32)
+
         torch.cuda.synchronize()
-        passed = bool(torch.equal(y, x + 1.0))
+        add_passed = bool(torch.equal(y, x + 1.0))
+        bitcast_passed = bool(torch.equal(w_out, w_bf16[:, 0]))
+        passed = add_passed and bitcast_passed
         return {
             "status": "PASS" if passed else "FAIL",
             "passed": passed,
             "elements": size,
             "output_shape": list(y.shape),
             "output_dtype": str(y.dtype),
-            "error": None if passed else "Triton CUDA output did not match the expected values.",
+            "checks": {
+                "fp32_add_one": add_passed,
+                "bf16_uint64_bitcast": bitcast_passed,
+            },
+            "error": None if passed else "Triton CUDA smoke test output did not match expected values.",
         }
     except Exception as exc:
         return {

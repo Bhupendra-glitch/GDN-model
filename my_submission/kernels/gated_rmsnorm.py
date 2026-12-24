@@ -12,6 +12,8 @@ import torch
 import triton
 import triton.language as tl
 
+from gdnbench import reference
+
 
 @triton.jit
 def _gated_rmsnorm_kernel(
@@ -53,6 +55,13 @@ def _gated_rmsnorm_kernel(
 def gated_rmsnorm(x: torch.Tensor, z: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.Tensor:
     """Fused gated RMSNorm: y = weight * (x / sqrt(mean(x^2) + eps)) * silu(z)."""
     N, D = x.shape
+    if N == 0 or D == 0:
+        return torch.empty_like(x)
+    if (
+        not (x.is_cuda and z.is_cuda and weight.is_cuda)
+        or not (x.is_contiguous() and z.is_contiguous() and weight.is_contiguous())
+    ):
+        return reference.gated_rmsnorm(x, z, weight, eps)
     y = torch.empty_like(x)
     BLOCK_D = triton.next_power_of_2(D)
     all_d_valid = BLOCK_D == D

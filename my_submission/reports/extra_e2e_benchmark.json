@@ -1,0 +1,19 @@
+{
+  "blockers": [
+    "CUDA is unavailable; an NVIDIA CUDA-enabled PyTorch runtime is required.",
+    "Triton is not installed; custom kernel imports and execution require Triton."
+  ],
+  "environment_status": "BLOCKED",
+  "generated_at_utc": "2026-12-24T16:45:19.015155+00:00",
+  "gpu": null,
+  "note": "Supplemental scenarios outside gdnbench/settings.py; official 4-scenario score is unchanged.",
+  "reason": "Authorized NVIDIA L4 environment with CUDA/Triton and weights is required.",
+  "results": [],
+  "scenarios": [
+    "prefill_b8_t4096",
+    "decode_b1_ctx4096",
+    "decode_b64_ctx1024"
+  ],
+  "schema_version": 1,
+  "status": "PENDING"
+}
