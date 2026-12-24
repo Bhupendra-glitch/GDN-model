@@ -42,14 +42,14 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-20T16:19:34.129952+00:00",
+    "generated_at_utc": "2026-12-24T16:45:00.513595+00:00",
     "gpu": null,
     "model_weights": {
       "available": true,
       "config_present": true,
       "error": null,
       "missing_shards": [],
-      "path": "[local model cache]",
+      "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
       "safetensors_shards": [
         "model.safetensors-00001-of-00001.safetensors"
       ]
@@ -69,7 +69,7 @@
     },
     "python": {
       "implementation": "CPython",
-      "platform": "Windows-11-10.0.26200-SP0",
+      "platform": "Windows-11-10.0.26300-SP0",
       "version": "3.13.1"
     },
     "pytorch": {
@@ -113,7 +113,7 @@
       "status": "CANDIDATES_DEFINED_IN_EXISTING_TUNER"
     }
   ],
-  "generated_at_utc": "2026-12-20T16:19:34.219755+00:00",
+  "generated_at_utc": "2026-12-24T16:45:00.546733+00:00",
   "gpu_execution_status": "PENDING",
   "memory_method": "Tuning candidates use per-call extra allocated/reserved bytes; scratch-lifetime A/B uses scripts/benchmark_gdn_memory_lifetime.py.",
   "note": "Static hypotheses and candidates are not measured improvements; no kernel defaults are changed.",

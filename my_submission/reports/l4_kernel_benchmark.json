@@ -4,7 +4,7 @@
     "Triton is not installed; custom kernel imports and execution require Triton."
   ],
   "environment_status": "BLOCKED",
-  "generated_at_utc": "2026-12-20T16:21:19.855921+00:00",
+  "generated_at_utc": "2026-12-24T16:44:22.179552+00:00",
   "gpu": null,
   "kernels": {},
   "method": "gdnbench.kernel_bench.time_shape with official interleaved CUDA-event timing",

@@ -80,6 +80,13 @@ def conv1d_prefill(x: torch.Tensor, weight: torch.Tensor):
 
     if (
         K == 4
+        and B > 0
+        and T > 0
+        and C > 0
+        and x.is_cuda
+        and weight.is_cuda
+        and x.is_contiguous()
+        and weight.is_contiguous()
         and x.dtype == torch.bfloat16
         and weight.dtype == torch.bfloat16
         and weight.data_ptr() % 8 == 0

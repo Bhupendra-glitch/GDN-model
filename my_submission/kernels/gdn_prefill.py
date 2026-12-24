@@ -18,6 +18,8 @@ import torch
 import triton
 import triton.language as tl
 
+from gdnbench import reference
+
 
 @triton.jit
 def _gdn_prefill_prep_kernel(
@@ -232,8 +234,8 @@ def _chunk_uw_kernel(
     vb = (v * beta[:, None]).to(Tinv_ptr.dtype.element_ty)
     kb = (k * (beta * tl.exp(gc))[:, None]).to(Tinv_ptr.dtype.element_ty)
 
-    u = tl.dot(t_inv, vb)
-    w = tl.dot(t_inv, kb)
+    u = tl.dot(t_inv, vb, allow_tf32=False)
+    w = tl.dot(t_inv, kb, allow_tf32=False)
 
     tl.store(U_out + kv_offs, u.to(U_out.dtype.element_ty))
     tl.store(W_out + kv_offs, w.to(W_out.dtype.element_ty))
@@ -277,11 +279,11 @@ def _chunk_fwd_h_kernel(
         gc_i = tl.load(GC_ptr + pid_bh * T_pad + t_offs)
         gc_last = tl.load(GC_ptr + pid_bh * T_pad + i * CHUNK + CHUNK - 1)
 
-        vn = u_i - tl.dot(w_i, S.to(w_i.dtype))
+        vn = u_i - tl.dot(w_i, S.to(w_i.dtype), allow_tf32=False)
         tl.store(VN_out + uv_offs, vn.to(VN_out.dtype.element_ty))
 
         kd = (k_i * tl.exp(gc_last - gc_i)[:, None]).to(w_i.dtype)
-        S = S * tl.exp(gc_last) + tl.dot(tl.trans(kd), vn.to(w_i.dtype))
+        S = S * tl.exp(gc_last) + tl.dot(tl.trans(kd), vn.to(w_i.dtype), allow_tf32=False)
 
     s_fin_offs = pid_bh * D * D + k_offs[:, None] * D + v_offs[None, :]
     tl.store(S_final_out + s_fin_offs, S)
@@ -324,16 +326,16 @@ def _chunk_fwd_o_kernel(
     vn_i = tl.load(VN_ptr + pid_bh * T_pad * D + t_offs[:, None] * D + v_offs[None, :])
 
     qd_i = (q_i.to(tl.float32) * tl.exp(gc_i)[:, None]).to(q_i.dtype)
-    o_inter = tl.dot(qd_i, h_i)
+    o_inter = tl.dot(qd_i, h_i, allow_tf32=False)
 
-    qk = tl.dot(q_i, tl.trans(k_i))
+    qk = tl.dot(q_i, tl.trans(k_i), allow_tf32=False)
     r = c_offs[:, None]
     c = c_offs[None, :]
     lower = r >= c
     diff = tl.where(lower, gc_i[:, None] - gc_i[None, :], 0.0)
     attn = tl.where(lower, qk * tl.exp(diff), 0.0).to(q_i.dtype)
 
-    o_i = o_inter + tl.dot(attn, vn_i)
+    o_i = o_inter + tl.dot(attn, vn_i, allow_tf32=False)
 
     t_mask = t_offs < T
     out_offs = ((b_idx * T + t_offs[:, None]) * H + h_idx) * D + v_offs[None, :]
@@ -352,6 +354,22 @@ def _gdn_prefill_impl(
     B, T, _ = qkv.shape
     H = A_log.numel()
     D = qkv.shape[-1] // (3 * H)
+    if (
+        not (qkv.is_cuda and a.is_cuda and b.is_cuda and A_log.is_cuda and dt_bias.is_cuda)
+        or not (
+            qkv.is_contiguous()
+            and a.is_contiguous()
+            and b.is_contiguous()
+            and A_log.is_contiguous()
+            and dt_bias.is_contiguous()
+        )
+        or B <= 0
+        or T <= 0
+        or D < 32
+        or D % 32 != 0
+        or (D & (D - 1)) != 0
+    ):
+        return reference.gdn_prefill(qkv, a, b, A_log, dt_bias)
     CHUNK = 64
     n_chunks = triton.cdiv(T, CHUNK)
     T_pad = n_chunks * CHUNK

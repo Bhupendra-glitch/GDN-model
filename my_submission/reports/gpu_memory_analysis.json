@@ -42,14 +42,14 @@
         "version": null
       }
     },
-    "generated_at_utc": "2026-12-20T16:19:34.123975+00:00",
+    "generated_at_utc": "2026-12-24T16:45:10.344722+00:00",
     "gpu": null,
     "model_weights": {
       "available": true,
       "config_present": true,
       "error": null,
       "missing_shards": [],
-      "path": "[local model cache]",
+      "path": "C:\\Users\\Bhupendra Kumar Sahu\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B\\snapshots\\2fc06364715b967f1860aea9cf38778875588b17",
       "safetensors_shards": [
         "model.safetensors-00001-of-00001.safetensors"
       ]
@@ -69,7 +69,7 @@
     },
     "python": {
       "implementation": "CPython",
-      "platform": "Windows-11-10.0.26200-SP0",
+      "platform": "Windows-11-10.0.26300-SP0",
       "version": "3.13.1"
     },
     "pytorch": {
@@ -85,7 +85,7 @@
       "version": null
     }
   },
-  "generated_at_utc": "2026-12-20T16:19:34.220311+00:00",
+  "generated_at_utc": "2026-12-24T16:45:10.382720+00:00",
   "gpu_measurements": {
     "correctness": {},
     "end_to_end_latency": null,
@@ -96,13 +96,48 @@
   "schema_version": 1,
   "static_analysis": {
     "gdn_prefill_allocation_model": {
-      "formulas": {
-        "chunk_matrices": "batch * heads * chunks * chunk^2 * dtype_bytes (Tinv); fp32 A is 4 bytes",
-        "output_and_state": "batch * sequence * heads * head_dim * dtype_bytes + batch * heads * head_dim^2 * 4",
-        "padded_sequence": "ceil(sequence / chunk) * chunk",
-        "token_buffers": "batch * heads * padded_sequence * head_dim * dtype_bytes"
+      "accounting_note": "The baseline peak assumes all local scratch references remain alive through forward-O. The optimized estimate follows the explicit release points, assumes same-stream allocator reuse, and is not measured VRAM. Both exclude input tensors, allocator fragmentation, workspace/compiler allocations, and actual read/write traffic.",
+      "all_live_tensor_bytes_before_return": 1421869056,
+      "allocation_bytes": {
+        "A_buf": 134217728,
+        "Tinv_buf": 67108864,
+        "beta_buf": 2097152,
+        "gc_buf": 2097152,
+        "h_buf": 268435456,
+        "k_buf": 134217728,
+        "o_output": 134217728,
+        "q_buf": 134217728,
+        "state_output": 8388608,
+        "u_buf": 134217728,
+        "v_buf": 134217728,
+        "vn_buf": 134217728,
+        "w_buf": 134217728
       },
-      "note": "Pass all five --batch/--sequence/--heads/--head-dim/--dtype options for numeric static allocation estimates."
+      "baseline_peak_live_tensor_bytes_estimate": 1421869056,
+      "chunk": 64,
+      "chunks": 64,
+      "estimated_peak_live_tensor_reduction_bytes": 471859200,
+      "estimated_peak_live_tensor_reduction_percent": 33.1858407079646,
+      "input_shape": {
+        "batch": 8,
+        "dtype": "bf16",
+        "head_dim": 128,
+        "heads": 16,
+        "sequence": 4096
+      },
+      "optimized_end_live_tensor_bytes": 142606336,
+      "optimized_live_bytes_by_phase": {
+        "forward_h": 950009856,
+        "forward_o": 815792128,
+        "prep_and_kkt": 541065216,
+        "solve": 608174080,
+        "uw": 742391808
+      },
+      "optimized_peak_live_tensor_bytes_estimate": 950009856,
+      "padded_sequence": 4096,
+      "padding_tokens": 0,
+      "returned_output_bytes": 142606336,
+      "scratch_bytes": 1279262720
     },
     "kernel_notes": {
       "conv1d_decode": {

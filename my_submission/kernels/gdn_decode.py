@@ -14,6 +14,8 @@ import torch
 import triton
 import triton.language as tl
 
+from gdnbench import reference
+
 
 @triton.jit
 def _gdn_decode_kernel(
@@ -93,6 +95,21 @@ def gdn_decode(
     B = qkv.shape[0]
     H = A_log.numel()
     D = qkv.shape[-1] // (3 * H)
+    if (
+        not (qkv.is_cuda and a.is_cuda and b.is_cuda and A_log.is_cuda and dt_bias.is_cuda and state.is_cuda)
+        or not (
+            qkv.is_contiguous()
+            and a.is_contiguous()
+            and b.is_contiguous()
+            and A_log.is_contiguous()
+            and dt_bias.is_contiguous()
+            and state.is_contiguous()
+        )
+        or B <= 0
+        or D <= 0
+        or (D & (D - 1)) != 0
+    ):
+        return reference.gdn_decode(qkv, a, b, A_log, dt_bias, state)
     o = torch.empty((B, H, D), device=qkv.device, dtype=qkv.dtype)
 
     if B <= 64:
