@@ -133,8 +133,22 @@ def _conv1d_decode_generic_kernel(
 
 def conv1d_decode(x: torch.Tensor, conv_state: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
     """Fused conv1d_decode with in-place state update."""
+    if x.ndim != 2:
+        raise ValueError(f"x must have shape [B, C], got {tuple(x.shape)}")
+    if conv_state.ndim != 3:
+        raise ValueError(f"conv_state must have shape [B, C, K], got {tuple(conv_state.shape)}")
+    if weight.ndim != 2:
+        raise ValueError(f"weight must have shape [C, K], got {tuple(weight.shape)}")
     B, C = x.shape
     K = weight.shape[1]
+    if tuple(conv_state.shape) != (B, C, K):
+        raise ValueError(
+            f"conv_state shape {tuple(conv_state.shape)} must match {(B, C, K)}"
+        )
+    if weight.shape[0] != C:
+        raise ValueError(f"weight channels ({weight.shape[0]}) must match x channels ({C})")
+    if K <= 0:
+        raise ValueError("weight kernel width K must be positive")
     if (
         not (x.is_cuda and conv_state.is_cuda and weight.is_cuda)
         or not (x.is_contiguous() and conv_state.is_contiguous() and weight.is_contiguous())

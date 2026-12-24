@@ -351,9 +351,25 @@ def _gdn_prefill_impl(
     release_scratch: bool,
 ):
     """Run the chunkwise prefill with optional early release of consumed scratch."""
+    if qkv.ndim != 3:
+        raise ValueError(f"qkv must have shape [B, T, 3*H*D], got {tuple(qkv.shape)}")
+    if a.ndim != 3 or b.ndim != 3:
+        raise ValueError("a and b must have shape [B, T, H]")
+    if A_log.ndim != 1 or dt_bias.ndim != 1:
+        raise ValueError("A_log and dt_bias must have shape [H]")
     B, T, _ = qkv.shape
     H = A_log.numel()
+    if H <= 0 or qkv.shape[-1] % (3 * H) != 0:
+        raise ValueError("qkv width must be a positive multiple of 3 * number of heads")
     D = qkv.shape[-1] // (3 * H)
+    expected_gate_shape = (B, T, H)
+    if tuple(a.shape) != expected_gate_shape or tuple(b.shape) != expected_gate_shape:
+        raise ValueError(f"a and b must both have shape {expected_gate_shape}")
+    if dt_bias.shape != A_log.shape:
+        raise ValueError("dt_bias shape must match A_log shape")
+    if D <= 0:
+        raise ValueError("qkv head dimension D must be positive")
+    supported_dtypes = (torch.float16, torch.bfloat16, torch.float32)
     if (
         not (qkv.is_cuda and a.is_cuda and b.is_cuda and A_log.is_cuda and dt_bias.is_cuda)
         or not (
@@ -368,6 +384,7 @@ def _gdn_prefill_impl(
         or D < 32
         or D % 32 != 0
         or (D & (D - 1)) != 0
+        or qkv.dtype not in supported_dtypes
     ):
         return reference.gdn_prefill(qkv, a, b, A_log, dt_bias)
     CHUNK = 64

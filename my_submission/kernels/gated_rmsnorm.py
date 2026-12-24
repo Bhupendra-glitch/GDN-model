@@ -54,6 +54,12 @@ def _gated_rmsnorm_kernel(
 
 def gated_rmsnorm(x: torch.Tensor, z: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.Tensor:
     """Fused gated RMSNorm: y = weight * (x / sqrt(mean(x^2) + eps)) * silu(z)."""
+    if x.ndim != 2:
+        raise ValueError(f"x must have shape [N, D], got {tuple(x.shape)}")
+    if z.shape != x.shape:
+        raise ValueError(f"z shape {tuple(z.shape)} must match x shape {tuple(x.shape)}")
+    if weight.ndim != 1 or weight.shape[0] != x.shape[1]:
+        raise ValueError(f"weight must have shape [{x.shape[1]}], got {tuple(weight.shape)}")
     N, D = x.shape
     if N == 0 or D == 0:
         return torch.empty_like(x)

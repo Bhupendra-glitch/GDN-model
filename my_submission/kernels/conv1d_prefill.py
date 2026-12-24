@@ -75,8 +75,16 @@ def _conv1d_prefill_k4_kernel(
 
 def conv1d_prefill(x: torch.Tensor, weight: torch.Tensor):
     """Fused conv1d_prefill: returns (y [B,T,C], conv_state [B,C,K])."""
+    if x.ndim != 3:
+        raise ValueError(f"x must have shape [B, T, C], got {tuple(x.shape)}")
+    if weight.ndim != 2:
+        raise ValueError(f"weight must have shape [C, K], got {tuple(weight.shape)}")
     B, T, C = x.shape
     K = weight.shape[1]
+    if weight.shape[0] != C:
+        raise ValueError(f"weight channels ({weight.shape[0]}) must match x channels ({C})")
+    if K <= 0:
+        raise ValueError("weight kernel width K must be positive")
 
     if (
         K == 4

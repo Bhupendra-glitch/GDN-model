@@ -92,9 +92,27 @@ def gdn_decode(
     state: torch.Tensor,
 ) -> torch.Tensor:
     """Fused gdn_decode updating state [B, H, D, D] in place and returning o [B, H, D]."""
+    if qkv.ndim != 2:
+        raise ValueError(f"qkv must have shape [B, 3*H*D], got {tuple(qkv.shape)}")
+    if a.ndim != 2 or b.ndim != 2:
+        raise ValueError("a and b must have shape [B, H]")
+    if A_log.ndim != 1 or dt_bias.ndim != 1:
+        raise ValueError("A_log and dt_bias must have shape [H]")
     B = qkv.shape[0]
     H = A_log.numel()
+    if H <= 0 or qkv.shape[-1] % (3 * H) != 0:
+        raise ValueError("qkv width must be a positive multiple of 3 * number of heads")
     D = qkv.shape[-1] // (3 * H)
+    if D <= 0:
+        raise ValueError("qkv head dimension D must be positive")
+    expected_gate_shape = (B, H)
+    if tuple(a.shape) != expected_gate_shape or tuple(b.shape) != expected_gate_shape:
+        raise ValueError(f"a and b must both have shape {expected_gate_shape}")
+    if dt_bias.shape != A_log.shape:
+        raise ValueError("dt_bias shape must match A_log shape")
+    if tuple(state.shape) != (B, H, D, D):
+        raise ValueError(f"state must have shape {(B, H, D, D)}, got {tuple(state.shape)}")
+    supported_dtypes = (torch.float16, torch.bfloat16, torch.float32)
     if (
         not (qkv.is_cuda and a.is_cuda and b.is_cuda and A_log.is_cuda and dt_bias.is_cuda and state.is_cuda)
         or not (
@@ -108,6 +126,8 @@ def gdn_decode(
         or B <= 0
         or D <= 0
         or (D & (D - 1)) != 0
+        or qkv.dtype not in supported_dtypes
+        or state.dtype != torch.float32
     ):
         return reference.gdn_decode(qkv, a, b, A_log, dt_bias, state)
     o = torch.empty((B, H, D), device=qkv.device, dtype=qkv.dtype)

@@ -148,6 +148,28 @@ class GpuKernelContractTests(unittest.TestCase):
             ok, metrics = compare("gdn_decode", [o_opt, s_opt], [o_ref, s_ref])
             self.assertTrue(ok, f"256-step drift at step {step}: {metrics}")
 
+    def test_gdn_unsupported_fast_path_dtypes_use_reference_fallback(self):
+        H, D, B = 1, 4, 2
+        C = 3 * H * D
+        qkv = torch.randn(B, 2, C, device=self.device, dtype=torch.float64)
+        a = torch.randn(B, 2, H, device=self.device, dtype=torch.float64)
+        b = torch.randn(B, 2, H, device=self.device, dtype=torch.float64)
+        A_log = torch.zeros(H, device=self.device, dtype=torch.float32)
+        dt_bias = torch.zeros_like(A_log)
+        self._assert_matches(
+            "gdn_prefill", (qkv, a, b, A_log, dt_bias), "float64 fallback"
+        )
+
+        qkv_decode = torch.randn(B, C, device=self.device, dtype=torch.float64)
+        a_decode = torch.randn(B, H, device=self.device, dtype=torch.float64)
+        b_decode = torch.randn(B, H, device=self.device, dtype=torch.float64)
+        state = torch.randn(B, H, D, D, device=self.device, dtype=torch.float16)
+        self._assert_matches(
+            "gdn_decode",
+            (qkv_decode, a_decode, b_decode, A_log, dt_bias, state),
+            "float64 qkv and float16 state fallback",
+        )
+
     def test_non_default_cuda_stream_execution(self):
         stream = torch.cuda.Stream()
         with torch.cuda.stream(stream):
