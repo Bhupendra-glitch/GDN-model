@@ -1,0 +1,16 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    A[Preflight\nscripts/l4_preflight.py] --> A1{CUDA + Triton + L4 + weights?}
+    A1 -->|no| BLOCK[BLOCKED / PENDING report\nno GPU claims]
+    A1 -->|yes| B[Kernel validation\nscripts/validate_l4_kernels.py]
+    B --> B1{All 5 kernels pass\nofficial tolerances?}
+    B1 -->|no| FIX[Fix issues; revalidate]
+    B1 -->|yes| C[E2E validation\nscripts/validate_backbone_e2e.py / evaluate.py --e2e-only]
+    C --> C1{top-1>=0.98\nmean KL<=1e-2\n14 batches?}
+    C1 -->|no| FIX
+    C1 -->|yes| D[Kernel benchmarks\nscripts/benchmark_l4_kernels.py]
+    C1 -->|yes| E[Memory A/B\nscripts/benchmark_gdn_memory_lifetime.py]
+    D --> F[Official evaluate.py score\nnon-quick final]
+    E --> F
+    F --> G[Reports / submission artifacts\nPDFs, presentation, status]
+    G --> H[Only then claim measured\nspeedup / memory on L4]

@@ -1,0 +1,36 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    subgraph Eval["Evaluator / Harness (gdnbench, fixed)"]
+        EV[evaluate.py / kernel_bench / e2e_bench]
+        REF[Reference kernels\nreference.py]
+    end
+
+    subgraph Sub["my_submission/ (candidate)"]
+        SOL[solution.py\n5 kernel slots + Backbone class]
+        subgraph Kernels["Triton kernels (my_submission/kernels/)"]
+            CP[conv1d_prefill.py]
+            CD[conv1d_decode.py]
+            GP[gdn_prefill.py]
+            GD[gdn_decode.py]
+            RN[gated_rmsnorm.py]
+        end
+        BB[CustomGDNModel\ncustom_gdn_prefill.py]
+    end
+
+    subgraph Model["Qwen3.5-0.8B GDN layer path"]
+        IN[Input token IDs] --> EMB[Embedding + norms]
+        EMB --> PROJ[Linear projections\nqkv, z, a, b]
+        PROJ -->|prefill| CP --> GP
+        PROJ -->|decode| CD --> GD
+        GP --> RN
+        GD --> RN
+        RN --> OUT[Output projection + residual]
+        OUT --> LM[LM head -> logits]
+    end
+
+    EV -->|loads| SOL
+    SOL --> Kernels
+    SOL --> BB
+    BB -->|uses slots| Kernels
+    EV -->|correctness vs| REF
+    REF -. reference behavior .-> Kernels

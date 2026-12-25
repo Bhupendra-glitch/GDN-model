@@ -1,0 +1,14 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    A["Inputs\nqkv [B,T,3*H*D] bf16\na,b [B,T,H] bf16\nA_log,dt_bias [H] fp32"] --> P1
+    subgraph P1["1. Prep kernel (_gdn_prefill_prep_kernel)"]
+        P1a["Split q/k/v\nL2 norm q,k (fp32)"] --> P1b["g = -exp(A_log)*softplus(a+dt_bias)\ngc = cumsum(g), beta=sigmoid(b)"]
+        P1b --> P1c["Layout to [B,H,T_pad,D]\nzero-pad tail to CHUNK=64"]
+    end
+    P1 --> P2["2. KKT kernel\nA = strict lower (k@k^T)*beta*exp(gc diff)\n[B,H,n,64,64] fp32"]
+    P2 --> P3["3. Solve kernel\nT_inv = (I+A)^-1 (4x16x16 block inversion)\n-> bf16"]
+    P3 --> P4["4. UW kernel (Tensor Cores)\nu = T_inv@(v*beta)\nw = T_inv@(k*beta*exp(gc))"]
+    P4 --> P5["5. Forward-H kernel (sequential chunks)\nS in fp32 registers\no_local state update, emits h_states/vn/final S"]
+    P5 --> P6["6. Forward-O kernel (parallel chunks)\no = qd@h + ((q@k^T)*decay)@vn\nwrite [B,T,H,D] bf16"]
+    P6 --> OUT["Outputs\no [B,T,H,D] bf16\nfinal_state [B,H,D,D] fp32"]
+    P4 -. consumed scratch released .-> REL["Memory note: baseline keeps refs;\noptimized path drops refs after final consumer\n(static estimate only, L4 A/B PENDING)"]

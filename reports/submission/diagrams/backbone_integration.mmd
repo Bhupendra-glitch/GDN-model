@@ -1,0 +1,34 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    subgraph Eval["Evaluator contract"]
+        E1["prefill(input_ids [B,T], max_len) -> logits [B,V]"]
+        E2["decode(input_ids [B]) -> logits [B,V]"]
+    end
+
+    subgraph Backbone["solution.py Backbone (SlotBackbone subclass)"]
+        B0[CustomGDNModel + Slots]
+        B1[Cache: conv_state, ssm_state, k/v, length]
+    end
+
+    subgraph Forward["CustomGDNModel.forward"]
+        F0[Embedding + RoPE] --> F1{Layer type}
+        F1 -->|linear_attention| GDN[GDN block]
+        F1 -->|full_attention| ATT[Reference attention + KV cache]
+        subgraph GDN["GDN block (_gdn)"]
+            G1[Project qkv,z,a,b]
+            G2{decode?}
+            G2 -->|no| G3[conv1d_prefill -> gdn_prefill]
+            G2 -->|yes| G4[conv1d_decode -> gdn_decode]
+            G3 --> G5[gated_rmsnorm + out proj]
+            G4 --> G5
+        end
+        GDN --> RES[Residual add_ + MLP + residual add_]
+        ATT --> RES
+        RES --> NXT[Next layer / final norm + LM head]
+    end
+
+    E1 --> B0 --> Forward
+    E2 --> B0
+    B1 <--> GDN
+    B1 <--> ATT
+    NXT --> OUT[Logits]

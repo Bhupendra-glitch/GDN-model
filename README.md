@@ -427,6 +427,15 @@ Technical documentation and reports are kept in `my_submission/`:
 - [Hidden-test readiness report](my_submission/reports/hidden_test_readiness.md)
 - [Detailed codebase guide](CODEBASE.md)
 
+Phase 7 submission-preparation artifacts (one-page kernel PDFs, architecture diagrams, final presentation, reproduction/status docs) are organized under:
+
+- [Submission package index](reports/submission/README_SUBMISSION.md)
+- [Final project status](reports/submission/FINAL_PROJECT_STATUS.md)
+- [Submission reproduction guide](reports/submission/REPRODUCTION_GUIDE.md)
+- [Final presentation](reports/submission/GDN_Model_Final_Presentation.pptx)
+- [Kernel reports](reports/submission/kernel_reports/)
+- [Architecture diagrams](reports/submission/diagrams/)
+
 Read the reports before quoting performance numbers or claiming completion. Some historical notes describe prior experiments; use dated machine-readable reports to determine what was actually run and on which hardware.
 
 ## Contributing

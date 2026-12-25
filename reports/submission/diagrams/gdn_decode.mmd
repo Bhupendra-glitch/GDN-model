@@ -1,0 +1,13 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    A["Inputs\nqkv [B,3*H*D] bf16\na,b [B,H] bf16\nA_log,dt_bias [H] fp32\nstate S [B,H,D,D] fp32 (in place)"] --> K
+    subgraph K["_gdn_decode_kernel (1 launch)"]
+        K1["Load q/k/v (fp32)\nL2 norm q,k; q scaled 1/sqrt(D)"] --> K2["Gates\ndecay = exp(-exp(A_log)*softplus(a+dt_bias))\nbeta = sigmoid(b)"]
+        K2 --> K3["Load S[:, v_tile] fp32\n(tile over value dim BLOCK_V)"]
+        K3 --> K4["Decay: S = S * decay"]
+        K4 --> K5["Delta rule\nkv = S^T@k_hat\ndelta = beta*(v-kv)\nS = S + k_hat*delta^T"]
+        K5 --> K6["Store updated S (in place)"]
+        K6 --> K7["Readout o = S^T@q_hat\nstore bf16 [B,H,D]"]
+    end
+    K --> OUT["Outputs\no [B,H,D] bf16\nstate updated in place"]
+    N["Grid: (B*H, ceil(D/BLOCK_V))\nvalue columns independent"] -.-> K

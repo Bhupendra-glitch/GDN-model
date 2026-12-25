@@ -1,0 +1,21 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    subgraph Reference["Reference execution (baseline)"]
+        R1[SlotBackbone + reference.py kernels]
+        R2[PyTorch reference math\nfp32 reference / bf16 inputs]
+        R1 --> R2 --> R3[Reference logits / states]
+    end
+
+    subgraph Optimized["Optimized execution (submission)"]
+        O1[Backbone = SlotBackbone subclass\nCustomGDNModel forward]
+        O2[Triton kernel slots\nconv1d/gdn/rmsnorm]
+        O1 --> O2 --> O3[Candidate logits / states]
+    end
+
+    IN[Same weights + same inputs] --> R1
+    IN --> O1
+    R3 --> CMP{Correctness compare}
+    O3 --> CMP
+    CMP -->|pass: top-1/KL/tolerances| BENCH[Timing / benchmarking]
+    CMP -->|fail| STOP[Report failure; no speed claim]
+    BENCH --> RES[Speedup / memory evidence\n(PENDING on L4)]
